@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "aibizmod-com-bb086a53",
+  "name": "aibizmod.com",
+  "brief": {
+    "url": "https://aibizmod.com/",
+    "prompt": "Fast-paced modern marketing reel for an AI automation agency: kinetic typography, snappy whip-pan transitions, glowing UI dashboards and chatbots popping in with motion graphics, bold neon-blue and white palette, rhythmic beat-synced cuts, ending on 'AI Biz Mod' logo slam, 9:16, 4K",
+    "audience": "",
+    "tone": "Clear and professional",
+    "durationSeconds": 30,
+    "formats": [
+      "landscape"
+    ]
+  },
+  "status": "needs_review",
+  "activeStage": "storyboard",
+  "createdAt": "2026-12-08T11:12:18.523Z",
+  "updatedAt": "2026-12-08T11:22:35.748Z",
+  "stages": {
+    "brief": {
+      "status": "complete",
+      "message": "Brief saved locally.",
+      "updatedAt": "2026-12-08T11:12:18.523Z"
+    },
+    "capture": {
+      "status": "complete",
+      "message": "Website capture completed.",
+      "updatedAt": "2026-12-08T11:13:31.324Z",
+      "path": "aibizmod-com-bb086a53/capture"
+    },
+    "source_review": {
+      "status": "complete",
+      "message": "You reviewed the captured page text.",
+      "updatedAt": "2026-12-08T11:13:41.215Z"
+    },
+    "storyboard": {
+      "status": "needs_review",
+      "message": "Scene 1: Narration is 8.1 seconds for a 4-second scene. Edit the narration or timing, save, and approve a new storyboard revision.",
+      "updatedAt": "2026-12-08T11:22:35.747Z"
+    },
+    "approval": {
+      "status": "waiting",
+      "message": "Narration timing needs a storyboard revision before approval can continue.",
+      "updatedAt": "2026-12-08T11:22:35.747Z"
+    },
+    "media": {
+      "status": "failed",
+      "message": "Scene 1: Narration is 8.1 seconds for a 4-second scene. Edit the narration or timing, save, and approve a new storyboard revision.",
+      "updatedAt": "2026-12-08T11:22:35.748Z"
+    },
+    "render": {
+      "status": "waiting",
+      "message": "Waiting for narration and captions.",
+      "updatedAt": "2026-12-08T11:22:32.180Z"
+    },
+    "quality": {
+      "status": "waiting",
+      "message": "Waiting for rendered output.",
+      "updatedAt": "2026-12-08T11:22:32.180Z"
+    },
+    "export": {
+      "status": "waiting",
+      "message": "Waiting for quality checks.",
+      "updatedAt": "2026-12-08T11:22:32.180Z"
+    }
+  },
+  "outputs": [],
+  "storyboardRevision": 1,
+  "approvedRevision": null
+}

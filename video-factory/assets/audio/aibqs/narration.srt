@@ -1,0 +1,103 @@
+1
+00:00:00,030 --> 00:00:02,360
+A bunker survey starts with a reading.
+
+2
+00:00:02,400 --> 00:00:06,990
+The risk is what happens to that number
+
+3
+00:00:07,040 --> 00:00:08,120
+next.
+
+4
+00:00:08,160 --> 00:00:10,660
+In the field, select your vessel or scan
+
+5
+00:00:10,660 --> 00:00:11,580
+its QR code.
+
+6
+00:00:11,620 --> 00:00:13,070
+Choose Bunker Delivery, ROB, or
+
+7
+00:00:13,110 --> 00:00:15,330
+Debunkering to start capturing readings
+
+8
+00:00:15,350 --> 00:00:18,390
+offline on iPhone or Android.
+
+9
+00:00:18,440 --> 00:00:20,360
+Capture your readings offline.
+
+10
+00:00:20,400 --> 00:00:23,450
+Saved work can synchronize when
+
+11
+00:00:23,490 --> 00:00:26,100
+connectivity returns.
+
+12
+00:00:26,140 --> 00:00:31,620
+The engine computes your results with a
+
+13
+00:00:31,620 --> 00:00:32,960
+detailed
+
+14
+00:00:34,140 --> 00:00:36,040
+breakdown by tank.
+
+15
+00:00:36,080 --> 00:00:41,210
+Office supervisors review, finalize, and
+
+16
+00:00:41,210 --> 00:00:45,080
+lock the survey before issue.
+
+17
+00:00:45,120 --> 00:00:47,090
+The client receives a locked PDF
+
+18
+00:00:47,090 --> 00:00:49,400
+certificate and Excel workbook.
+
+19
+00:00:49,440 --> 00:00:53,220
+Your record remains searchable in the
+
+20
+00:00:53,220 --> 00:00:55,400
+survey warehouse.
+
+21
+00:00:55,440 --> 00:00:59,730
+Capture once at the tank, one calculation
+
+22
+00:00:59,730 --> 00:01:03,810
+engine, one finalised record you can
+
+23
+00:01:03,810 --> 00:01:05,320
+return to.
+
+24
+00:01:05,350 --> 00:01:08,240
+Request a demo at aibqs.com.
+
+25
+00:01:08,280 --> 00:01:10,100
+Bring one real job and run a pilot with
+
+26
+00:01:10,100 --> 00:01:10,800
+your team.

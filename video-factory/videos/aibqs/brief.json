@@ -1,0 +1,10 @@
+{
+  "projectName": "aibqs",
+  "sourceUrl": "https://aibqs.com/",
+  "prompt": "Introduce Space BQS, offline bunker quantity survey software for independent marine survey firms. The audience is bunker surveyors, survey firm owners, and operations managers who currently retype paper readings into spreadsheets.\n\nOpen on the problem: survey numbers go wrong between the reading and the record. Paper notes get retyped, copied spreadsheets carry broken formulas, and when a client disputes a number months later nobody can find the evidence.\n\nThen show the fix as a simple deck-to-desk flow:\n1. On deck: the surveyor scans the vessel QR code, picks Bunker Delivery, ROB, or Debunkering, and captures tank readings offline on iPhone or Android.\n2. Calculation: the app computes ASTM Table 54B results live, with a tank-by-tank breakdown.\n3. In the office: supervisors review, finalise, and lock the survey in the web platform.\n4. Handover: the client gets a locked PDF certificate and an Excel workbook, and the whole record stays searchable in the Survey Warehouse.\n\nKey message for viewers to remember: \"Capture once at the tank. One calculation engine. One finalised record you can return to.\" Tagline: Quantity. Confidence. Proof.\n\nTone: professional, calm, confident, and practical, aimed at working marine professionals. No hype, no exaggerated claims. Use only the figures and features on the website; sample numbers must be labeled illustrative.\n\nEnd with the call to action: Request a demo at aibqs.com and bring one real job to run a pilot with your team. Length around 60 to 90 seconds.",
+  "audience": "",
+  "format": "landscape",
+  "createdAt": "2026-12-07T10:40:59.198Z",
+  "status": "brief_saved",
+  "approvalRequired": true
+}

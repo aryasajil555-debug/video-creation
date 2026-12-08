@@ -1,0 +1,56 @@
+{
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "Intro",
+      "startSeconds": 0,
+      "durationSeconds": 4,
+      "onScreen": "Bold neon-blue and white palette. Kinetic typography flashes 'AI Biz Mod' with a logo slam.",
+      "visual": "Fast-paced kinetic typography, glowing UI dashboards popping in, snappy whip-pan transitions, rhythmic beat-synced cuts.",
+      "narration": "Navigate the AI-driven future with aibizmod. A digital growth and intelligent technology firm built for real business outcomes."
+    },
+    {
+      "id": "scene-02",
+      "title": "Services Overview",
+      "startSeconds": 4,
+      "durationSeconds": 6,
+      "onScreen": "List of services: AI & Automation, Digital Marketing, Web Development, Custom Software, Mobile Apps, Hosting, IT Consulting.",
+      "visual": "Glowing icons for each service category appear sequentially with motion graphics. Text highlights 'AI agents', 'workflows', and 'automation setups'.",
+      "narration": "From AI agents and predictive ML models to custom software and mobile apps. We build systems designed for your roadmap."
+    },
+    {
+      "id": "scene-03",
+      "title": "Capabilities Deep Dive",
+      "startSeconds": 10,
+      "durationSeconds": 6,
+      "onScreen": "Text: 'Models Built for Your Business'. Sub-points: Custom ML models, Agent workflows, Predictive analytics.",
+      "visual": "Data streams flow into a central node representing 'VeritasGraph' for deterministic reasoning. Chatbots and dashboards animate on screen.",
+      "narration": "We design, train, and deploy custom machine learning models that connect to your data. Engineered with VeritasGraph for zero data egress."
+    },
+    {
+      "id": "scene-04",
+      "title": "Global Reach",
+      "startSeconds": 16,
+      "durationSeconds": 5,
+      "onScreen": "Map graphic showing connections between Bengaluru, Singapore, Sydney, NY, and other global locations.",
+      "visual": "Animated lines connect global office markers. Text overlays list supported regions: USA, Canada, India, UAE, Saudi Arabia, Singapore, Malaysia.",
+      "narration": "Support that travels across time zones. We bring strategy, engineering, and support together across regions worldwide."
+    },
+    {
+      "id": "scene-05",
+      "title": "Process & Contact",
+      "startSeconds": 21,
+      "durationSeconds": 9,
+      "onScreen": "Steps: Discovery, Planning, Design, Build, Review, Launch. Ends with 'Start a Project' button and email address.",
+      "visual": "Numbered milestones animate from 01 to 06. A contact form or email field glows at the end. Logo slam concludes the reel.",
+      "narration": "Clear steps from start to finish. We audit your presence, define benchmarks, and launch continuous monitoring. Contact us today to start a project."
+    }
+  ],
+  "totalDurationSeconds": 30,
+  "factualityNotes": [
+    "All service names and descriptions are derived directly from the captured site text.",
+    "Global locations and contact details match the provided evidence.",
+    "The 'VeritasGraph' mention is strictly factual based on the page content regarding deterministic AI reasoning."
+  ],
+  "projectName": "aibizmod.com"
+}

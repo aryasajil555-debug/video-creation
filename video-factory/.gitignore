@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.venv-audio/
+.render/
+renders/
+assets/music.mp3
+assets/audio/aibqs/scene-*.wav
+capture/**
+!capture/.gitkeep
+videos/*/site-facts.json
+.env
+.hyperframes/
+.thumbnails/
+**/jobs/*.log
+**/capture/extracted/
+**/capture/screenshots/

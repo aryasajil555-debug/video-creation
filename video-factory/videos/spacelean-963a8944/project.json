@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "spacelean-963a8944",
+  "name": "Spacelean",
+  "brief": {
+    "url": "https://spacelean.ai/",
+    "prompt": "generate a product promotion video",
+    "audience": "",
+    "tone": "Clear and professional",
+    "durationSeconds": 30,
+    "formats": [
+      "landscape"
+    ]
+  },
+  "status": "needs_review",
+  "activeStage": "export",
+  "createdAt": "2026-12-08T10:43:58.368Z",
+  "updatedAt": "2026-12-08T11:02:34.362Z",
+  "stages": {
+    "brief": {
+      "status": "complete",
+      "message": "Brief saved locally.",
+      "updatedAt": "2026-12-08T10:43:58.368Z"
+    },
+    "capture": {
+      "status": "complete",
+      "message": "Website capture completed.",
+      "updatedAt": "2026-12-08T10:45:21.655Z",
+      "path": "spacelean-963a8944/capture"
+    },
+    "source_review": {
+      "status": "complete",
+      "message": "You reviewed the captured page text.",
+      "updatedAt": "2026-12-08T10:45:53.519Z"
+    },
+    "storyboard": {
+      "status": "needs_review",
+      "message": "Saved as revision 9; approval is required again.",
+      "updatedAt": "2026-12-08T11:02:34.362Z"
+    },
+    "approval": {
+      "status": "waiting",
+      "message": "Approve the saved storyboard revision before generating media.",
+      "updatedAt": "2026-12-08T11:02:34.362Z"
+    },
+    "media": {
+      "status": "waiting",
+      "message": "Waiting for storyboard approval.",
+      "updatedAt": "2026-12-08T11:02:34.362Z"
+    },
+    "render": {
+      "status": "waiting",
+      "message": "Waiting for approved media.",
+      "updatedAt": "2026-12-08T11:02:34.362Z"
+    },
+    "quality": {
+      "status": "waiting",
+      "message": "Waiting for rendered output.",
+      "updatedAt": "2026-12-08T11:02:34.362Z"
+    },
+    "export": {
+      "status": "waiting",
+      "message": "Waiting for quality checks.",
+      "updatedAt": "2026-12-08T11:02:34.362Z"
+    }
+  },
+  "outputs": [],
+  "storyboardRevision": 9,
+  "approvedRevision": null
+}

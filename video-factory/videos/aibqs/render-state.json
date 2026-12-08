@@ -1,0 +1,13 @@
+{
+  "status": "rendered",
+  "approved": true,
+  "approvedAt": "2026-12-08T09:30:10.081Z",
+  "approvedThrough": "direct user request in conversation",
+  "duration": "75 seconds",
+  "format": "landscape",
+  "output": "renders/aibqs-explainer-final.mp4",
+  "baseOutput": "renders/aibqs-explainer-base.mp4",
+  "captions": "burned-in from local Whisper transcript",
+  "music": "original ambient synthesis",
+  "finishedAt": "2026-12-08T09:31:08.435Z"
+}

@@ -1,0 +1,299 @@
+<template id="aibqs-explainer-template">
+    <style>
+      :root {
+        --navy: #031038;
+        --deep: #020718;
+        --blue: #032aac;
+        --blue-bright: #3b68df;
+        --sky: #bedbff;
+        --pearl: #f0f6fc;
+        --paper: #ffffff;
+        --muted: #62778e;
+        --line: #cddfef;
+        --green: #83b99a;
+        --font-display: "Bricolage Grotesque", Inter, ui-sans-serif, system-ui, sans-serif;
+        --font-body: Inter, ui-sans-serif, system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+      @font-face {
+        font-family: "Bricolage Grotesque";
+        src: url("../capture/aibqs/assets/fonts/0c6ef016969b4936-s.27o4gizbvqutg.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Inter;
+        src: url("../capture/aibqs/assets/fonts/07c7676b89ed2778-s.p.45535valc9rzk.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("../capture/aibqs/assets/fonts/258bd0ab5fdd762a-s.3bz3aq452sydg.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      * { box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; margin: 0; overflow: hidden; background: var(--pearl); }
+      body { color: var(--navy); font-family: var(--font-body); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--pearl); }
+      .film-header { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 86px; display: flex; align-items: center; justify-content: space-between; padding: 0 106px; border-bottom: 1px solid rgb(3 16 56 / 10%); background: var(--pearl); }
+      .wordmark { display: flex; align-items: center; gap: 0; color: var(--navy); font-size: 22px; font-weight: 750; letter-spacing: -.055em; }
+      .brand-bqs { color: var(--blue); font-weight: 500; }
+      .header-right { display: flex; align-items: center; gap: 16px; color: #607288; font: 11px var(--font-mono); letter-spacing: .12em; }
+      .header-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+      .scene { position: absolute; inset: 0; width: 1920px; height: 1080px; padding: 142px 106px 105px; display: grid; grid-template-columns: 790px 1fr; align-items: center; gap: 82px; overflow: hidden; background: var(--pearl); }
+      .scene.clip { position: absolute; inset: 0; }
+      .scene.navy-scene { color: #fff; background: var(--navy); }
+      .scene-copy { position: relative; z-index: 3; align-self: center; max-width: 760px; }
+      .kicker { display: flex; align-items: center; gap: 12px; margin-bottom: 29px; color: var(--blue); font: 12px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+      .navy-scene .kicker { color: #a9c5ff; }
+      .kicker-line { width: 32px; height: 1px; background: currentColor; }
+      .scene-title { max-width: 755px; margin: 0; color: var(--navy); font-family: var(--font-display); font-size: 77px; line-height: .99; font-weight: 650; letter-spacing: -.068em; }
+      .navy-scene .scene-title { color: #fff; }
+      .scene-title em { color: var(--blue); font-style: normal; }
+      .navy-scene .scene-title em { color: #9ab8ff; }
+      .scene-body { max-width: 665px; margin: 25px 0 0; color: #526882; font-size: 23px; line-height: 1.58; }
+      .navy-scene .scene-body { color: #c0cee1; }
+      .scene-quote { max-width: 680px; margin: 29px 0 0; padding: 16px 21px; border-left: 3px solid var(--blue); color: #244679; background: rgb(255 255 255 / 70%); font-size: 19px; line-height: 1.5; }
+      .navy-scene .scene-quote { border-color: #9ab8ff; color: #e0e9fa; background: rgb(255 255 255 / 7%); }
+      .visual { position: relative; z-index: 2; width: 100%; min-height: 600px; display: flex; align-items: center; justify-content: center; }
+      .source-visual { position: relative; width: min(690px, 100%); height: 650px; overflow: hidden; border: 1px solid #d5e0ed; border-radius: 15px; background: #eaf2fa; box-shadow: 0 30px 90px rgb(3 16 56 / 12%); }
+      .source-visual img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .source-visual.phone-shot { width: 520px; }
+      .source-visual.phone-shot img { object-fit: contain; background: #eaf2fa; }
+      .source-label { position: absolute; z-index: 3; right: 14px; bottom: 14px; padding: 10px 12px; border-radius: 4px; color: #1d385c; background: rgb(255 255 255 / 96%); font: 14px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+      .source-caveat { position: absolute; z-index: 3; top: 14px; left: 14px; padding: 10px 12px; border-radius: 4px; color: #fff; background: rgb(3 16 56 / 94%); font: 13px var(--font-mono); letter-spacing: .02em; }
+      .illustrative-label { position: absolute; right: 17px; bottom: 17px; color: #52657b; font: 13px var(--font-mono); letter-spacing: .06em; }
+      .micro-label { color: #637890; font: 14px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+      .navy-scene .micro-label { color: #a6bad8; }
+      .panel { border: 1px solid #d5e0ed; border-radius: 15px; background: #fff; box-shadow: 0 30px 90px rgb(3 16 56 / 10%); }
+      .blue-rule { height: 4px; background: linear-gradient(90deg, var(--blue), #8fb1ff); }
+      .film-footer { position: absolute; z-index: 30; right: 0; bottom: 0; left: 0; height: 70px; padding: 0 106px; display: flex; align-items: center; justify-content: space-between; color: #536981; background: var(--pearl); font: 10px var(--font-mono); letter-spacing: .11em; }
+      .scene-count { color: var(--blue); }
+
+      /* Scene 1 — begin with the reading, not a fictional metric. */
+      .read-card { position: relative; isolation: isolate; width: 600px; min-height: 445px; padding: 31px 34px; transform: rotate(2deg); }
+      .read-card::before { content: ""; position: absolute; inset: 17px -19px -18px 19px; z-index: 0; border: 1px solid #c7d7e8; border-radius: 15px; background: #e2edf8; transform: rotate(-4deg); }
+      .read-card > * { position: relative; z-index: 1; }
+      .read-head { display: flex; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid #e3eaf1; }
+      .read-heading { margin-top: 25px; color: var(--navy); font: 31px var(--font-display); letter-spacing: -.04em; }
+      .reading-line { display: flex; justify-content: space-between; align-items: center; margin-top: 27px; padding: 18px 0; border-bottom: 1px dashed #d9e1eb; color: #62778e; font-size: 16px; }
+      .reading-empty { width: 102px; height: 23px; border-bottom: 2px solid #3c65a0; }
+      .handoff-arrow { position: absolute; right: -56px; bottom: 97px; width: 115px; height: 2px; background: #4069ad; transform: rotate(-20deg); }
+      .handoff-arrow::after { content: ""; position: absolute; top: -5px; right: -1px; width: 10px; height: 10px; border-top: 2px solid #4069ad; border-right: 2px solid #4069ad; transform: rotate(45deg); }
+      .read-stamp { margin-top: 26px; color: #8a9bad; font: 10px var(--font-mono); letter-spacing: .13em; }
+
+      /* Scene 2 — paper, spreadsheet copy, and a hard-to-find record. */
+      .handoff-board { position: relative; width: 690px; height: 515px; }
+      .handoff-card { position: absolute; width: 255px; height: 282px; padding: 24px; border: 1px solid #d4dfeb; border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgb(3 16 56 / 10%); }
+      .handoff-card.paper { top: 20px; left: 13px; transform: rotate(-7deg); }
+      .handoff-card.sheet { top: 82px; left: 219px; transform: rotate(4deg); }
+      .handoff-card.search { top: 207px; right: 9px; transform: rotate(-3deg); }
+      .card-glyph { width: 35px; height: 40px; margin: 22px 0 18px; border: 1.5px solid #6482ab; border-radius: 5px; position: relative; }
+      .card-glyph::before,.card-glyph::after { content: ""; position: absolute; left: 7px; right: 7px; height: 1px; background: #8fa4bf; }
+      .card-glyph::before { top: 14px; box-shadow: 0 7px #8fa4bf; }.card-glyph::after { top: 28px; right: 15px; }
+      .card-title { color: #203d68; font: 21px var(--font-display); letter-spacing: -.03em; }
+      .scribble { display: flex; gap: 8px; margin-top: 18px; }.scribble i { display: block; width: 38px; height: 3px; border-radius: 4px; background: #a8b8ca; }.scribble i:nth-child(2){width:56px}.scribble i:nth-child(3){width:29px}
+      .sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 24px; }.sheet-grid i { height: 24px; border: 1px solid #dce5ef; background: #f7faff; }.sheet-grid i:nth-child(4n){background:#e8f0fd}
+      .missing-mark { position: absolute; right: 18px; bottom: 17px; width: 22px; height: 22px; border: 1.5px solid #d39b7b; border-radius: 50%; color: #bc7957; display: grid; place-items: center; font: 13px var(--font-body); }
+
+      /* Scene 3 — vessel and the three product workflows. */
+      .workflow-phone { position: relative; width: 386px; height: 575px; padding: 16px; border: 8px solid #112244; border-radius: 42px; background: #f7faff; box-shadow: 0 34px 90px rgb(3 16 56 / 18%); }
+      .phone-notch { width: 104px; height: 18px; margin: -1px auto 16px; border-radius: 0 0 13px 13px; background: #112244; }
+      .phone-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 16px; color: #63758d; font: 10px var(--font-mono); }
+      .phone-head { margin: 6px 8px 6px; color: var(--navy); font: 27px var(--font-display); letter-spacing: -.04em; }
+      .phone-sub { margin: 0 8px 19px; color: #77869a; font-size: 11px; }
+      .vessel-row { display: flex; align-items: center; gap: 12px; padding: 14px 11px; border: 1px solid #dbe5f0; border-radius: 9px; background: #fff; }
+      .qr { width: 38px; height: 38px; border: 5px dotted #294e91; outline: 1px solid #b5c8e5; background: #edf4ff; }
+      .vessel-name { color: #203a62; font-size: 12px; font-weight: 700; }.vessel-meta { margin-top: 4px; color: #8190a3; font: 8px var(--font-mono); }
+      .workflow-choice { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 14px 12px; border: 1px solid #dbe5f0; border-radius: 8px; color: #3e526e; background: #fff; font-size: 12px; }
+      .workflow-choice.selected { border-color: #5580d1; background: #eef4ff; color: #15396e; font-weight: 650; }.choice-dot{width:7px;height:7px;border-radius:50%;background:#4370c0}
+      .phone-continue { margin-top: 18px; padding: 13px; border-radius: 8px; background: var(--blue); color: #fff; text-align: center; font-size: 11px; font-weight: 650; }
+      .scan-callout { position: absolute; top: 120px; right: -101px; padding: 12px 15px; border: 1px solid #d8e3ef; border-radius: 7px; background: #fff; color: #3e5a80; box-shadow: 0 12px 35px rgb(3 16 56 / 9%); font: 9px var(--font-mono); }
+
+      /* Scene 4 — offline field entry and later synchronization. */
+      .field-device { position: relative; width: 448px; height: 575px; padding: 18px; border: 8px solid #112244; border-radius: 42px; background: #f8fbff; box-shadow: 0 34px 90px rgb(3 16 56 / 18%); }
+      .offline-pill { position: absolute; top: 53px; right: 23px; display: flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #d4e4d8; border-radius: 30px; background: #f0faf2; color: #427350; font: 8px var(--font-mono); }
+      .offline-icon{width:8px;height:8px;border:1px solid #568262;border-radius:50%;}
+      .reading-title { margin: 28px 8px 6px; color: #203b67; font: 24px var(--font-display); }.reading-sub{margin:0 8px 22px;color:#7c8ba0;font-size:10px}
+      .tank-row { display: grid; grid-template-columns: 1fr 112px; align-items: center; padding: 15px 11px; border-top: 1px solid #e2e9f1; color: #61758d; font-size: 11px; }
+      .tank-input{height:31px;border:1px solid #c9d8ea;border-radius:5px;background:#fff}.tank-input::after{content:"";display:block;width:45px;height:1px;margin:15px 0 0 10px;background:#a2b3c9}
+      .queued-note { position: absolute; left: 25px; right: 25px; bottom: 21px; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 7px; background: #edf5ff; color: #526d93; font-size: 9px; }
+      .queued-note i{width:8px;height:8px;border:1px solid #547bb5;border-radius:50%;}
+
+      /* Scene 5 — calculation review without fabricated values. */
+      .calc-panel { width: 700px; padding: 27px; overflow: hidden; }
+      .calc-head { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 21px; border-bottom: 1px solid #e3eaf1; }
+      .calc-title { margin-top: 11px; color: #17345f; font: 26px var(--font-display); letter-spacing: -.04em; }
+      .calc-badge { padding: 8px 10px; border: 1px solid #cbd9ec; border-radius: 4px; color: #395c8f; font: 8px var(--font-mono); letter-spacing: .07em; }
+      .calc-table { margin-top: 17px; }.calc-row { display: grid; grid-template-columns: 1fr 150px 140px; align-items: center; min-height: 54px; border-bottom: 1px solid #e8edf3; color: #526982; font-size: 12px; }.calc-row.header { min-height: 34px; color: #8392a5; font: 8px var(--font-mono); letter-spacing: .08em; }
+      .result-lines { display: flex; align-items: center; gap: 6px; }.result-lines i{height:8px;border-radius:5px;background:#d7e5fa}.result-lines i:nth-child(1){width:31px}.result-lines i:nth-child(2){width:53px}.result-lines i:nth-child(3){width:22px}
+      .calc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 12px 13px; border-radius: 6px; background: #f0f5fc; color: #486386; font: 9px var(--font-mono); }
+
+      /* Scene 6 — review to finalised, not third-party certification. */
+      .review-panel { width: 700px; padding: 31px; }
+      .review-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 22px; border-bottom: 1px solid #e2eaf3; }
+      .review-title { color: #1b385f; font: 26px var(--font-display); letter-spacing: -.04em; }
+      .review-flow { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 58px; }
+      .review-flow::before { content: ""; position: absolute; top: 13px; left: 11%; right: 11%; height: 2px; background: #d3deeb; }
+      .review-step { position: relative; z-index: 1; text-align: center; color: #6f8094; font-size: 10px; }
+      .review-node { width: 27px; height: 27px; display: grid; place-items: center; margin: 0 auto 13px; border: 2px solid #b6c7dc; border-radius: 50%; background: #fff; color: #6d819d; font-size: 9px; }
+      .review-step.done .review-node { border-color: var(--blue); background: var(--blue); color: #fff; }
+      .review-step.current { color: #1c427f; font-weight: 700; }.review-step.current .review-node{border-color:#7ba0eb;box-shadow:0 0 0 6px #edf3ff;background:#fff;color:var(--blue)}
+      .review-detail { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 48px; padding: 18px; border: 1px solid #e0e7f0; border-radius: 8px; background: #f8faff; }
+      .review-detail strong{display:block;color:#26436c;font-size:12px}.review-detail span{display:block;margin-top:5px;color:#75869b;font-size:10px}.lock-icon{width:35px;height:35px;border-radius:9px;display:grid;place-items:center;background:#e6eefb;color:#305a9b;font-size:17px}
+
+      /* Scene 7 — client outputs are named formats, not sample statistics. */
+      .handover { display: flex; align-items: center; gap: 27px; }
+      .doc-card { position: relative; width: 286px; height: 410px; padding: 24px; border: 1px solid #d4dfeb; border-radius: 12px; background: #fff; box-shadow: 0 28px 70px rgb(3 16 56 / 12%); }
+      .doc-card.excel { margin-top: 70px; transform: rotate(5deg); }.doc-card.pdf{transform:rotate(-4deg)}
+      .doc-mark { width: 47px; height: 57px; display:grid;place-items:center;margin:15px 0 23px;border:1px solid #d9e3ef;border-radius:5px;color:#45699d;font:14px var(--font-mono); }
+      .doc-title{color:#17345f;font:22px var(--font-display);}.doc-line{height:4px;margin-top:15px;border-radius:4px;background:#e0e8f2}.doc-line.short{width:65%}.doc-table{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:20px}.doc-table i{height:27px;background:#edf3fb;border:1px solid #e0e8f1}.doc-table i:nth-child(3n){background:#dce9fa}.doc-footer{position:absolute;left:24px;bottom:22px;color:#637890;font:12px var(--font-mono);letter-spacing:.04em}
+      .file-badge{position:absolute;top:-11px;right:17px;padding:7px 9px;border-radius:4px;background:#e8f0ff;color:#315d9f;font:14px var(--font-mono);letter-spacing:.04em}
+
+      /* Scene 8 — one place to return to; CTA from the site. */
+      .final-card { position: relative; width: 790px; min-height: 555px; padding: 42px 45px; border: 1px solid rgb(195 215 246 / 28%); border-radius: 17px; background: linear-gradient(140deg,#0b1c39,#112b54 65%,#0a1e3d); color:#fff; box-shadow:0 35px 100px rgb(0 0 0 / 25%); }
+      .final-orbit { position:absolute;right:44px;top:50px;width:210px;height:210px;border:1px solid rgb(164 194 246 / 30%);border-radius:50%; }.final-orbit::before,.final-orbit::after{content:"";position:absolute;inset:23px;border:1px solid rgb(164 194 246 / 21%);border-radius:50%}.final-orbit::after{inset:64px;background:rgb(104 145 222 / 13%)}
+      .final-label{position:relative;z-index:1;color:#abc4f2;font:9px var(--font-mono);letter-spacing:.14em}.final-title{position:relative;z-index:1;max-width:530px;margin-top:143px;color:#fff;font:46px/.98 var(--font-display);letter-spacing:-.06em}.final-tagline{position:relative;z-index:1;margin-top:21px;color:#c5d5ef;font-size:17px}.final-cta{position:absolute;right:39px;bottom:39px;left:39px;display:flex;align-items:center;justify-content:space-between;padding-top:20px;border-top:1px solid rgb(255 255 255 / 15%);color:#e0eaff;font-size:15px}.final-cta strong{font:10px var(--font-mono);letter-spacing:.11em;color:#a8c0eb}
+
+      @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; } }
+    </style>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="75" data-width="1920" data-height="1080" data-fps="30">
+      <header class="film-header">
+        <div class="wordmark"><span>SPACE <span class="brand-bqs">BQS</span></span></div>
+        <div class="header-right"><span class="header-dot"></span><span>FIELD TO PROOF</span><span>·</span><span>QUANTITY SURVEY SOFTWARE</span></div>
+      </header>
+
+      <section id="scene-01" class="scene clip" data-start="0" data-duration="8" data-track-index="0">
+        <div class="scene-copy">
+          <p class="kicker"><span class="kicker-line"></span> THE HANDOFF PROBLEM · 01</p>
+          <h1 class="scene-title" data-scene-headline="scene-01">A reading<br />is only <em>the start.</em></h1>
+          <p class="scene-body">A bunker survey begins at the tank. The risk is what happens to that number next.</p>
+            <p class="scene-quote">Capture once. Keep the reading, calculation, and record connected.</p>
+        </div>
+        <div class="visual">
+          <div class="source-visual"><img src="../capture/aibqs/assets/surveyors-on-deck.jpg" alt="Surveyors working on a vessel deck"><span class="source-label">Captured source imagery</span></div>
+        </div>
+      </section>
+
+      <section id="scene-02" class="scene clip" data-start="8" data-duration="10" data-track-index="1">
+        <div class="scene-copy">
+          <p class="kicker"><span class="kicker-line"></span> SELECT THE SURVEY · 02</p>
+          <h2 class="scene-title" data-scene-headline="scene-02">Choose a vessel.<br />Start the <em>right survey.</em></h2>
+          <p class="scene-body">Select a vessel or scan its QR code. Choose Bunker Delivery, ROB, or Debunkering to begin.</p>
+        </div>
+        <div class="visual">
+          <div class="source-visual"><img src="../capture/aibqs/assets/bqs-app-beingused-poster.webp" alt="Captured Space BQS app footage"><span class="source-label">Captured product footage</span></div>
+        </div>
+      </section>
+
+      <section id="scene-03" class="scene clip navy-scene" data-start="18" data-duration="8" data-track-index="2">
+        <div class="scene-copy">
+          <p class="kicker"><span class="kicker-line"></span> SAVE ON DECK · 03</p>
+          <h2 class="scene-title" data-scene-headline="scene-03">Capture offline.<br /><em>Sync when connected.</em></h2>
+          <p class="scene-body">Record tank readings on iPhone or Android. Saved work can synchronize when connectivity returns.</p>
+        </div>
+        <div class="visual">
+          <div class="source-visual phone-shot"><img src="../capture/aibqs/assets/jsx-4b9d80b8ae469a2-relative.jpg" alt="Captured Space BQS survey detail screen"><span class="source-label">Captured app screen</span><span class="source-caveat">Website example values are illustrative</span></div>
+        </div>
+      </section>
+
+      <section id="scene-04" class="scene clip" data-start="26" data-duration="10" data-track-index="3">
+        <div class="scene-copy">
+          <p class="kicker"><span class="kicker-line"></span> CALCULATION REVIEW · 04</p>
+          <h2 class="scene-title" data-scene-headline="scene-04">One calculation view.<br /><em>Tank by tank.</em></h2>
+          <p class="scene-body">Review the ASTM Table 54B calculation with a breakdown of each tank’s contribution. Confirm the applicable table edition and ranges with the Space BQS team.</p>
+        </div>
+        <div class="visual">
+          <div class="source-visual phone-shot"><img src="../capture/aibqs/assets/image-4.jpg" alt="Captured Space BQS calculation screen"><span class="source-label">Captured app screen</span><span class="source-caveat">Website example values are illustrative</span></div>
+        </div>
+      </section>
+
+      <section id="scene-05" class="scene clip navy-scene" data-start="36" data-duration="9" data-track-index="4">
+        <div class="scene-copy">
+          <p class="kicker"><span class="kicker-line"></span> OFFICE SIGN-OFF · 05</p>
+          <h2 class="scene-title" data-scene-headline="scene-05">Review. Finalise.<br /><em>Lock before issue.</em></h2>
+          <p class="scene-body">Office supervisors review the submission, then finalise and lock the certificate before it is issued.</p>
+        </div>
+        <div class="visual">
+          <div class="source-visual"><img src="../capture/aibqs/assets/every-quantity-jobthe-same-confidence.jpg" alt="Maritime operations office"><span class="source-label">Captured source imagery</span></div>
+        </div>
+      </section>
+
+      <section id="scene-06" class="scene clip" data-start="45" data-duration="10" data-track-index="5">
+        <div class="scene-copy">
+          <p class="kicker"><span class="kicker-line"></span> CLIENT HANDOVER · 06</p>
+          <h2 class="scene-title" data-scene-headline="scene-06">PDF + Excel.<br /><em>Ready to share.</em></h2>
+          <p class="scene-body">The site describes a locked PDF certificate and an Excel workbook, with readings and survey context kept together for handover.</p>
+        </div>
+        <div class="visual">
+          <div class="handover">
+            <div class="doc-card pdf"><span class="file-badge">LOCKED PDF</span><span class="micro-label">SPACE BQS · CERTIFICATE</span><div class="doc-mark">PDF</div><div class="doc-title">Survey certificate</div><div class="doc-line"></div><div class="doc-line short"></div><div class="doc-line"></div><div class="doc-line short"></div><div class="doc-footer">CLIENT HANDOVER</div></div>
+            <div class="doc-card excel"><span class="file-badge">EXCEL WORKBOOK</span><span class="micro-label">SPACE BQS · WORKBOOK</span><div class="doc-mark">XLS</div><div class="doc-title">Survey details</div><div class="doc-table"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="doc-footer">READINGS · CALCULATION · OUTPUTS</div></div>
+          </div>
+          <span class="illustrative-label">ILLUSTRATIVE OUTPUT GRAPHIC · NOT A PRODUCT SCREEN</span>
+        </div>
+      </section>
+
+      <section id="scene-07" class="scene clip" data-start="55" data-duration="10" data-track-index="6">
+        <div class="scene-copy">
+          <p class="kicker"><span class="kicker-line"></span> THE CORE MESSAGE · 07</p>
+          <h2 class="scene-title" data-scene-headline="scene-07">One record<br />to <em>return to.</em></h2>
+          <p class="scene-body">Bring the reading, calculation, review, and handover together around the survey.</p>
+        </div>
+        <div class="visual">
+          <div class="final-card">
+            <div class="final-orbit"></div>
+            <span class="final-label">SPACE BQS · CORE MESSAGE</span>
+            <div class="final-title">Capture once at the tank.</div>
+            <div class="final-tagline">One calculation engine.<br />One finalised record to return to.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene-08" class="scene clip navy-scene" data-start="65" data-duration="10" data-track-index="7">
+        <div class="scene-copy">
+          <p class="kicker"><span class="kicker-line"></span> YOUR NEXT QUANTITY JOB · 08</p>
+          <h2 class="scene-title" data-scene-headline="scene-08">Run a pilot<br /><em>with your team.</em></h2>
+          <p class="scene-body">Bring one real job. Walk it through capture, calculation, and certificate.</p>
+          <p class="scene-quote">Request a demo at aibqs.com</p>
+        </div>
+        <div class="visual">
+          <div class="final-card">
+            <div class="final-orbit"></div>
+            <span class="final-label">SPACE BQS · BUNKER QUANTITY SURVEYS</span>
+            <div class="final-title">Bring one real job.</div>
+            <div class="final-tagline">Quantity. Confidence. Proof.</div>
+            <div class="final-cta"><strong>REQUEST A DEMO</strong><span>aibqs.com ↗</span></div>
+          </div>
+        </div>
+      </section>
+
+      <audio id="narration" class="clip" data-start="0" data-duration="75" data-volume="1" data-fade-in="0.08" data-fade-out="0.45" data-track-index="8" src="../assets/audio/aibqs/narration-master.wav"></audio>
+      <audio id="music-bed" class="clip" data-start="0" data-duration="75" data-volume="1" data-fade-in="2" data-fade-out="3" data-track-index="9" src="../assets/audio/aibqs/original-ambient-bed.wav"></audio>
+
+      <footer class="film-footer"><span>SPACE BQS · SOFTWARE FOR BUNKER QUANTITY SURVEYS</span><span class="scene-count">01 — 08</span></footer>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const scenes = [
+        { id: "scene-01", at: 0 }, { id: "scene-02", at: 8 },
+        { id: "scene-03", at: 18 }, { id: "scene-04", at: 26 },
+        { id: "scene-05", at: 36 }, { id: "scene-06", at: 45 },
+        { id: "scene-07", at: 55 }, { id: "scene-08", at: 65 },
+      ];
+      for (const scene of scenes) {
+        tl.fromTo(`#${scene.id} .scene-copy`, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.62, ease: "power3.out" }, scene.at);
+          tl.fromTo(`#${scene.id} .visual`, { opacity: 0, x: 28, scale: 0.985 }, { opacity: 1, x: 0, scale: 1, duration: 0.75, ease: "power3.out" }, scene.at + 0.12);
+      }
+        tl.fromTo(".source-visual img", { scale: 1.035 }, { scale: 1, duration: 1.2, ease: "power2.out", stagger: 0.08 }, 0.2);
+      tl.to("#scene-07 .final-orbit, #scene-08 .final-orbit", { rotation: 18, duration: 10, ease: "none" }, 55);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+</template>

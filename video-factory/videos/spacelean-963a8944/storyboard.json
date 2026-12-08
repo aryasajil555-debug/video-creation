@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "revision": 9,
+  "createdAt": "2026-12-08T10:46:42.367Z",
+  "totalDurationSeconds": 30,
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "Problem & Introduction",
+      "startSeconds": 0,
+      "durationSeconds": 6,
+      "onScreen": "AI-Powered Construction Project Planning & Scheduling Software",
+      "visual": "Static shot of the main hero section showing the headline \"AI-Powered Construction Project Planning & Scheduling Software\" and the tagline \"We don't animate schedules. We build them.\"",
+      "narration": "Stop animating schedules. Start building them with Space Lean's AI-native construction intelligence."
+    },
+    {
+      "id": "scene-02",
+      "title": "Core Efficiency",
+      "startSeconds": 6,
+      "durationSeconds": 6,
+      "onScreen": "Experience dynamic, AI-driven construction project management that optimizes crew schedules and reduces planning time by 80%.",
+      "visual": "Focus on the text claiming to \"reduce planning time by 80%\" and mention optimizing crew schedules while dynamically mapping critical paths.",
+      "narration": "Experience dynamic, AI-driven project management that optimizes crew schedules, maps critical paths, and reduces planning time by 80%."
+    },
+    {
+      "id": "scene-03",
+      "title": "Zero Manual Sequencing",
+      "startSeconds": 12,
+      "durationSeconds": 6,
+      "onScreen": "Zero Manual Sequencing. Upload your model. The build order is figured out for you.",
+      "visual": "Highlight the section titled \"Zero Manual Sequencing\" which states \"Upload your model. The build order is figured out for you.\"",
+      "narration": "Forget manual sequencing. Upload your model and let the AI figure out the entire build order for you."
+    },
+    {
+      "id": "scene-04",
+      "title": "Risk & Adaptability",
+      "startSeconds": 18,
+      "durationSeconds": 7,
+      "onScreen": "Self-Healing Plans: One slip on site and the schedule adjusts itself downstream. Risk zones surface before they become problems.",
+      "visual": "Split view or quick cuts highlighting \"Self-Healing Plans\" where one slip adjusts the schedule downstream, and \"Delays Caught Early\" regarding risk zones surfacing before problems.",
+      "narration": "When issues arise, Space Lean heals your plan automatically. We catch risk zones before they impact delivery, adjusting your schedule in real time when conditions change."
+    },
+    {
+      "id": "scene-05",
+      "title": "Security & Contact",
+      "startSeconds": 25,
+      "durationSeconds": 5,
+      "onScreen": "Enterprise-Grade Security (SOC2 Type II). Get Started Today: +1 646 421 5740.",
+      "visual": "Display the \"Enterprise-Grade Security\" badge mentioning SOC2 Type II compliance and AES-256 encryption, followed by the global contact numbers footer.",
+      "narration": "AES-256 encryption. SOC 2 Type II. Request a demo."
+    }
+  ],
+  "updatedAt": "2026-12-08T11:02:34.361Z"
+}

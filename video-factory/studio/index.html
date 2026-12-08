@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1115" />
+    <title>Video Factory — New project</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Video Factory home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>video<span class="brand-light">factory</span></span>
+        </a>
+        <div class="local-badge"><span class="status-dot"></span> LOCAL WORKSPACE</div>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow"><span>01</span> &nbsp; NEW VIDEO PROJECT</p>
+          <h1 id="page-title">Start with the <span>story.</span></h1>
+          <p class="intro-copy">Give us a website and a direction. We’ll gather the facts, shape a storyboard, and let you approve it before anything gets built.</p>
+        </section>
+
+        <div class="workflow" aria-label="Project workflow">
+          <div class="workflow-step is-current"><span class="step-number">01</span><span>Your brief</span></div>
+          <span class="workflow-line"></span>
+          <div class="workflow-step"><span class="step-number">02</span><span>Site facts</span></div>
+          <span class="workflow-line"></span>
+          <div class="workflow-step"><span class="step-number">03</span><span>Storyboard</span></div>
+        </div>
+
+        <div class="content-grid">
+          <form id="brief-form" class="form-card">
+            <div class="card-heading">
+              <div>
+                <p class="section-kicker">PROJECT DETAILS</p>
+                <h2>Tell us what to make</h2>
+              </div>
+              <span class="required-note">* Required</span>
+            </div>
+
+            <label class="field-label" for="url">Website URL <span>*</span></label>
+            <div class="input-wrap url-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+              <input id="url" name="url" type="text" inputmode="url" placeholder="aibqs.com or https://yourproduct.com" autocomplete="url" autocapitalize="none" required maxlength="2048" />
+              <span class="input-hint">URL</span>
+            </div>
+            <p class="field-help">A domain is fine; we’ll add https:// if it’s missing. Product claims won’t be invented.</p>
+
+            <label class="field-label prompt-label" for="prompt">What should this video say? <span>*</span></label>
+            <textarea id="prompt" name="prompt" rows="5" maxlength="5000" required placeholder="Describe the product, the audience, and what you want viewers to remember. For example: “Introduce our meal-planning app to busy parents. Focus on making weeknight dinners easier. Keep the tone warm and practical.”"></textarea>
+            <div class="textarea-meta"><span>Specific direction makes a stronger first draft.</span><span id="char-count">0 / 5000</span></div>
+
+            <div class="optional-grid">
+              <div>
+                <label class="field-label" for="audience">Who is it for? <span class="optional">OPTIONAL</span></label>
+                <input id="audience" name="audience" type="text" maxlength="180" placeholder="e.g. Small business owners" />
+              </div>
+              <div>
+                <label class="field-label" for="project-name">Project name <span class="optional">OPTIONAL</span></label>
+                <input id="project-name" name="projectName" type="text" maxlength="80" placeholder="Defaults to website name" />
+              </div>
+            </div>
+
+            <div class="format-row">
+              <div>
+                <p class="field-label">Video format</p>
+                <p class="field-help">You can make other versions later.</p>
+              </div>
+              <div class="format-options" role="radiogroup" aria-label="Video format">
+                <label class="format-option is-selected"><input type="radio" name="format" value="landscape" checked /><span class="format-icon landscape-icon"></span><span>Landscape</span><small>16:9</small></label>
+                <label class="format-option"><input type="radio" name="format" value="portrait" /><span class="format-icon portrait-icon"></span><span>Portrait</span><small>9:16</small></label>
+              </div>
+            </div>
+
+            <div id="form-error" class="form-error" role="alert" hidden></div>
+            <button id="submit-button" class="primary-button" type="submit">
+              <span>Save project brief</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </button>
+            <p class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg> Saved only in this project folder on your machine.</p>
+          </form>
+
+          <aside class="side-column">
+            <section class="preview-card" aria-label="Project preview">
+              <div class="preview-top"><span>YOUR CREATIVE BRIEF</span><span class="preview-live"><i></i> DRAFT</span></div>
+              <div class="preview-art" aria-hidden="true">
+                <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-orbit orbit-three"></div>
+                <div class="art-core"><span>V</span></div>
+                <div class="art-spark spark-one"></div><div class="art-spark spark-two"></div>
+              </div>
+              <div class="preview-copy">
+                <p id="preview-domain" class="preview-domain">YOUR WEBSITE</p>
+                <h3 id="preview-title">A story worth<br />stopping for.</h3>
+                <p id="preview-prompt">Your direction will shape the script, scenes, and visual tone.</p>
+              </div>
+              <div class="preview-footer"><span>BUILT FROM YOUR SOURCE</span><span>01 — 03</span></div>
+            </section>
+
+            <section class="approval-note">
+              <div class="approval-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.8 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.7 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg></div>
+              <div><h3>You stay in control</h3><p>We’ll show you what we find and ask for storyboard approval before creating or rendering a video.</p></div>
+            </section>
+
+            <p class="model-note"><span class="model-dot"></span><span><strong>Local-first workflow</strong><br />No cloud AI account or model download.</span></p>
+          </aside>
+        </div>
+
+        <section id="saved-panel" class="saved-panel" hidden aria-live="polite">
+          <div class="saved-check">✓</div>
+          <div class="saved-copy"><p class="section-kicker">BRIEF SAVED</p><h2>Your brief is saved locally.</h2><p id="saved-path"></p><p id="saved-next" class="saved-next"></p></div>
+          <a id="saved-review-link" class="review-project-button" href="/project/aibqs" hidden>Review Space BQS storyboard <span>→</span></a>
+          <button id="new-project" type="button" class="secondary-button">Start another</button>
+        </section>
+      </main>
+
+      <footer><span>VIDEO FACTORY</span><span>Made for clear stories, not made-up claims.</span></footer>
+    </div>
+  </body>
+</html>

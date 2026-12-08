@@ -1,0 +1,175 @@
+{
+	"systeminfo": "WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "small",
+		"multilingual": false,
+		"vocab": 51864,
+		"audio": {
+			"ctx": 1500,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"text": {
+			"ctx": 448,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"mels": 80,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/home/sijo/.cache/hyperframes/whisper/models/ggml-small.en.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:01,960"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 1960
+			},
+			"text": " Stop animating schedules."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,960",
+				"to": "00:00:04,520"
+			},
+			"offsets": {
+				"from": 1960,
+				"to": 4520
+			},
+			"text": " Start building them with Space Lean's AI-native"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,520",
+				"to": "00:00:06,020"
+			},
+			"offsets": {
+				"from": 4520,
+				"to": 6020
+			},
+			"text": " construction intelligence."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,020",
+				"to": "00:00:09,180"
+			},
+			"offsets": {
+				"from": 6020,
+				"to": 9180
+			},
+			"text": " Experience dynamic AI-driven project management"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:09,180",
+				"to": "00:00:12,040"
+			},
+			"offsets": {
+				"from": 9180,
+				"to": 12040
+			},
+			"text": " that optimizes crew schedules, maps critical--"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:12,040",
+				"to": "00:00:13,940"
+			},
+			"offsets": {
+				"from": 12040,
+				"to": 13940
+			},
+			"text": " Forget manual sequencing."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:13,940",
+				"to": "00:00:16,360"
+			},
+			"offsets": {
+				"from": 13940,
+				"to": 16360
+			},
+			"text": " Upload your model and let the AI figure out"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:16,360",
+				"to": "00:00:18,000"
+			},
+			"offsets": {
+				"from": 16360,
+				"to": 18000
+			},
+			"text": " the entire build order for you."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:18,000",
+				"to": "00:00:21,440"
+			},
+			"offsets": {
+				"from": 18000,
+				"to": 21440
+			},
+			"text": " When issues arise, Space Lean heals your plan automatically."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:21,440",
+				"to": "00:00:24,220"
+			},
+			"offsets": {
+				"from": 21440,
+				"to": 24220
+			},
+			"text": " We catch risk zones before they impact delivery,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:24,220",
+				"to": "00:00:25,060"
+			},
+			"offsets": {
+				"from": 24220,
+				"to": 25060
+			},
+			"text": " adjusting your--"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:25,060",
+				"to": "00:00:27,380"
+			},
+			"offsets": {
+				"from": 25060,
+				"to": 27380
+			},
+			"text": " Secure your data with enterprise-grade security,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:27,380",
+				"to": "00:00:30,880"
+			},
+			"offsets": {
+				"from": 27380,
+				"to": 30880
+			},
+			"text": " including SOC 2 compliance and AES-200."
+		}
+	]
+}

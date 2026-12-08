@@ -1,0 +1,26 @@
+{
+  "name": "video-factory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "hf:dev": "npx --yes hyperframes@0.10.18 preview",
+    "check": "npx --yes hyperframes@0.10.18 check",
+    "render": "npx --yes hyperframes@0.10.18 render",
+    "share": "npx --yes hyperframes@0.10.18 share",
+    "ollama:check": "node scripts/ollama.mjs check",
+    "storyboard": "node scripts/ollama.mjs storyboard",
+    "studio": "node scripts/studio-server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

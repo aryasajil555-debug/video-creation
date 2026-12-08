@@ -1,0 +1,10 @@
+{
+  "projectName": "DevOps Project for Beginners: VeritasGraph, Ollama, Docker & Kubernetes",
+  "sourceUrl": "https://www.youtube.com/watch?v=QimG5mUrbdA&t=1s",
+  "prompt": "Learn how an AI application moves from a home lab to Google Cloud in this beginner-friendly VeritasGraph DevOps walkthrough by Bibin Prathap.\n\nExplore how Windows WSL2, Docker, Kubernetes (k3s), Google Cloud, and GPU-powered Ollama fit together through architecture diagrams and practical troubleshooting.\n\nWhat you’ll learn:\n\nConnect VeritasGraph Studio to Ollama on a separate GPU machine\nRun Studio using systemd and Docker Compose\nUnderstand Kubernetes Deployments, Services, and persistent storage\nAccess cloud Studio privately through SSH and Google Cloud IAP\nConnect cloud inference through a protected ngrok gateway\nDistinguish application health from successful AI inference\nUnderstand consistent backup and restore practices\nThis video is an architecture and operations walkthrough—not a complete installation tutorial. Cloud Studio uses a separate dataset, while inference remains on the home GPU.\n\n🔗 Resources and links\nVeritasGraph DevOps guide:\nhttps://github.com/bibinprathap/VeritasGraph/blob/restored-main/devops.md\n\nVeritasGraph source code:\nhttps://github.com/bibinprathap/VeritasGraph\n\nBibin Prathap’s GitHub profile:\nhttps://github.com/bibinprathap\n\nBibin Prathap’s website and blog:\nhttps://bibinprathap.com/blog/devops-veritasgraph-homelab-to-cloud\n\nWhich topic should the next tutorial cover: Docker, Kubernetes, or Ollama cloud connectivity? Comment below and subscribe for more hands-on DevOps and AI walkthroughs.\n\n#VeritasGraph #DevOps #Kubernetes",
+  "audience": "Software companies",
+  "format": "portrait",
+  "createdAt": "2026-12-07T15:12:35.980Z",
+  "status": "brief_saved",
+  "approvalRequired": true
+}
