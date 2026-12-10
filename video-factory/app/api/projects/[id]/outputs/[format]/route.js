@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { NextResponse } from "next/server";
 import { isProjectId, projectDirectory, readProject } from "../../../../../../lib/projects.mjs";
 
@@ -17,7 +17,7 @@ export async function GET(_request, context) {
     if (!output?.path) return NextResponse.json({ error: "This format has not been rendered." }, { status: 404 });
     const root = projectDirectory(id);
     const file = resolve(root, output.path);
-    if (!file.startsWith(`${root}/`)) return NextResponse.json({ error: "Invalid output path." }, { status: 400 });
+    if (!file.startsWith(`${root}${sep}`)) return NextResponse.json({ error: "Invalid output path." }, { status: 400 });
     const info = await stat(file);
     const range = _request.headers.get("range");
     const match = range?.match(/^bytes=(\d*)-(\d*)$/);

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdir, appendFile, rm } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { NextResponse } from "next/server";
-import { isProjectId, projectDirectory, readProject, saveProject, stageState, videosRoot } from "../../../../../lib/projects.mjs";
+import { isProjectId, projectDirectory, readProject, resolveNpx, saveProject, stageState, videosRoot } from "../../../../../lib/projects.mjs";
 import { isSameOrigin } from "../../../../../lib/security.mjs";
 
 export const runtime = "nodejs";
@@ -34,15 +34,18 @@ export async function POST(_request, context) {
     activeCaptures.add(id);
 
     const output = relative(projectRoot, captureDir);
-    const child = spawn("npx", ["--yes", "hyperframes@0.10.18", "capture", project.brief.url, "--json", "--skip-vision", "--max-screenshots", "15", "--timeout", "60000", "--capture-budget", "60000", "--output", output], {
+    const npx = resolveNpx(["--yes", "hyperframes@0.10.18", "capture", project.brief.url, "--json", "--skip-vision", "--max-screenshots", "15", "--timeout", "60000", "--capture-budget", "60000", "--output", output]);
+    const child = spawn(npx.command, npx.args, {
       cwd: projectRoot,
       env: process.env,
       stdio: ["ignore", "pipe", "pipe"],
     });
     const record = (chunk) => { void appendFile(logPath, chunk.toString()).catch(() => {}); };
+    let launchErrored = false;
     child.stdout.on("data", record);
     child.stderr.on("data", record);
     child.once("error", async (error) => {
+      launchErrored = true;
       activeCaptures.delete(id);
       const current = await readProject(id).catch(() => null);
       if (!current) return;
@@ -51,6 +54,7 @@ export async function POST(_request, context) {
       await saveProject(current).catch(() => {});
     });
     child.once("close", async (code, signal) => {
+      if (launchErrored) return;
       activeCaptures.delete(id);
       const current = await readProject(id).catch(() => null);
       if (!current) return;

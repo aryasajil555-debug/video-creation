@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { isIP } from "node:net";
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 
 const projectRoot = process.cwd();
 export const videosRoot = join(projectRoot, "videos");
@@ -32,10 +33,16 @@ export function makeProjectId(name) {
   return `${slug}-${randomUUID().slice(0, 8)}`;
 }
 
+export function resolveNpx(args) {
+  const cli = join(dirname(process.execPath), "node_modules", "npm", "bin", "npx-cli.js");
+  if (existsSync(cli)) return { command: process.execPath, args: [cli, ...args] };
+  return { command: process.platform === "win32" ? "npx.cmd" : "npx", args };
+}
+
 export function projectDirectory(id) {
   if (!isProjectId(id)) throw new Error("Invalid project ID.");
   const directory = resolve(videosRoot, id);
-  if (!directory.startsWith(`${videosRoot}/`)) throw new Error("Invalid project path.");
+  if (!directory.startsWith(`${videosRoot}${sep}`)) throw new Error("Invalid project path.");
   return directory;
 }
 

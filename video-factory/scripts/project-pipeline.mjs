@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { projectDirectory, readProject, saveProject, stageState } from "../lib/projects.mjs";
+import { projectDirectory, readProject, resolveNpx, saveProject, stageState } from "../lib/projects.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const modelRoot = join(homedir(), ".cache", "hyperframes");
@@ -154,7 +154,8 @@ export async function renderJob(id) {
     const composition = await writeComposition(directory, { ...storyboard, projectName: project.name }, format);
     const baseFile = join(renders, `${id}-${format}-base.mp4`);
     const finalFile = join(renders, `${id}-${format}.mp4`);
-    await run("npx", ["--yes", "hyperframes@0.10.18", "render", directory, "--composition", composition.file, "--output", baseFile, "--fps", "30", "--quality", "looks", "--workers", "1", "--no-browser-gpu"], projectRoot, (chunk) => { void append(chunk); });
+    const npx = resolveNpx(["--yes", "hyperframes@0.10.18", "render", directory, "--composition", composition.file, "--output", baseFile, "--fps", "30", "--quality", "looks", "--workers", "1", "--no-browser-gpu"]);
+    await run(npx.command, npx.args, projectRoot, (chunk) => { void append(chunk); });
     const srtPath = join(directory, "audio", "captions.srt");
     const escapedSubPath = srtPath.replace(/\\/g, "\\\\").replace(/:/g, "\\:").replace(/'/g, "\\'");
     const fontSize = format === "portrait" ? 30 : format === "square" ? 22 : 18;
