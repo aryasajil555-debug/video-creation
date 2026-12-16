@@ -1,0 +1,76 @@
+{
+	"systeminfo": "WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "small",
+		"multilingual": false,
+		"vocab": 51864,
+		"audio": {
+			"ctx": 1500,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"text": {
+			"ctx": 448,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"mels": 80,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/home/sijo/.cache/hyperframes/whisper/models/ggml-small.en.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:05,920"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 5920
+			},
+			"text": " Introducing SpaceBQS, built for phones, tablets, and desktops, our workflow moves seamlessly"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,920",
+				"to": "00:00:07,920"
+			},
+			"offsets": {
+				"from": 5920,
+				"to": 7920
+			},
+			"text": " from deck capture to desk review."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,920",
+				"to": "00:00:11,000"
+			},
+			"offsets": {
+				"from": 7920,
+				"to": 11000
+			},
+			"text": " Ready to see if SpaceBQS fits your operation."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:11,000",
+				"to": "00:00:12,360"
+			},
+			"offsets": {
+				"from": 11000,
+				"to": 12360
+			},
+			"text": " Request a demo today."
+		}
+	]
+}

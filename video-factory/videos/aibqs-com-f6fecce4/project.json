@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "aibqs-com-f6fecce4",
+  "name": "aibqs.com",
+  "brief": {
+    "url": "https://aibqs.com/",
+    "prompt": "Create a 30-second promotional video for AIBQS (https://aibqs.com/). Showcase its business, key services, major benefits and value proposition through cinematic visuals, realistic moving scenes, modern professional environments and engaging storytelling. Start with a captivating introduction, highlight its main offerings, and finish with a memorable call to action. Use a premium, futuristic corporate aesthetic.",
+    "audience": "",
+    "tone": "Clear and professional",
+    "durationSeconds": 30,
+    "formats": [
+      "landscape"
+    ]
+  },
+  "status": "complete",
+  "activeStage": "export",
+  "createdAt": "2026-12-11T11:00:24.983Z",
+  "updatedAt": "2026-12-11T11:09:08.127Z",
+  "stages": {
+    "brief": {
+      "status": "complete",
+      "message": "Brief saved locally.",
+      "updatedAt": "2026-12-11T11:00:24.983Z"
+    },
+    "capture": {
+      "status": "complete",
+      "message": "Website capture completed.",
+      "updatedAt": "2026-12-11T11:04:43.790Z",
+      "path": "aibqs-com-f6fecce4/capture"
+    },
+    "source_review": {
+      "status": "complete",
+      "message": "You reviewed the captured page text.",
+      "updatedAt": "2026-12-11T11:05:40.310Z"
+    },
+    "storyboard": {
+      "status": "complete",
+      "message": "Revision 1 approved.",
+      "updatedAt": "2026-12-11T11:07:39.101Z"
+    },
+    "approval": {
+      "status": "complete",
+      "message": "Revision 1 approved.",
+      "updatedAt": "2026-12-11T11:07:39.101Z"
+    },
+    "media": {
+      "status": "complete",
+      "message": "Narration, timed captions, and an original ambient bed are ready. Scene timing was aligned to narration; final runtime is 15.33 seconds.",
+      "updatedAt": "2026-12-11T11:08:13.456Z",
+      "narration": "audio/narration.wav",
+      "srt": "audio/captions.srt",
+      "vtt": "audio/captions.vtt",
+      "music": "audio/music-bed.wav",
+      "timeline": "audio/timeline.json",
+      "originalDurationSeconds": 30,
+      "alignedDurationSeconds": 15.333333333333334,
+      "adjustedScenes": [
+        "scene-01",
+        "scene-02",
+        "scene-03",
+        "scene-04",
+        "scene-05"
+      ]
+    },
+    "footage": {
+      "status": "skipped",
+      "message": "No AI-generated video scenes were selected; the approved graphics and source images will be used.",
+      "updatedAt": "2026-12-11T11:08:13.456Z"
+    },
+    "render": {
+      "status": "complete",
+      "message": "Rendered 1 video format.",
+      "updatedAt": "2026-12-11T11:09:08.127Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/aibqs-com-f6fecce4-landscape.mp4",
+          "sizeBytes": 2228205,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15.4,
+          "hasAudio": true
+        }
+      ]
+    },
+    "quality": {
+      "status": "complete",
+      "message": "Output files exist and pass duration, dimensions, and audio-stream checks.",
+      "updatedAt": "2026-12-11T11:09:08.127Z"
+    },
+    "export": {
+      "status": "complete",
+      "message": "Preview and download your generated video files.",
+      "updatedAt": "2026-12-11T11:09:08.127Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/aibqs-com-f6fecce4-landscape.mp4",
+          "sizeBytes": 2228205,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15.4,
+          "hasAudio": true
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/aibqs-com-f6fecce4-landscape.mp4",
+      "sizeBytes": 2228205,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 15.4,
+      "hasAudio": true
+    }
+  ],
+  "storyboardRevision": 1,
+  "approvedRevision": 1,
+  "approvedGeneratedSceneIds": [],
+  "approvedGeneratedRevision": null,
+  "selectedAssetIds": [
+    "img-14d871a0f0626d69",
+    "img-af29462e605f2fb9",
+    "img-3488745af0029f04",
+    "img-5a4332ef651b50d9",
+    "img-9d1200eceb6e2de0"
+  ]
+}

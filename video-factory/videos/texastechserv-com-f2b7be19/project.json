@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 1,
+  "id": "texastechserv-com-f2b7be19",
+  "name": "texastechserv.com",
+  "brief": {
+    "url": "https://texastechserv.com/",
+    "prompt": "Create a cinematic, realistic corporate homepage video for **Texas Technical Services Co. (TTS)**, inspired by the energy industry and the iconic landscapes of Texas.\n\n**Video Style**\n- Cinematic and photorealistic.\n- Inspired by the Texas oil and gas industry.\n- Warm sunset lighting with dark blue, golden, and earthy tones.\n- Smooth aerial drone camera movements.\n- Professional, modern corporate appearance.\n- Duration: 30–45 seconds.\n- Widescreen 16:9 format, 4K quality.\n\n**Scene 1 – Texas Oil Fields**\n\nOpen with a beautiful aerial view of the Texas landscape during golden hour. Show vast oil fields, pumpjacks moving slowly, oil wells, and industrial facilities across the horizon.\n\nThe camera smoothly travels over the oil field, creating a cinematic introduction.\n\n**Scene 2 – Energy Infrastructure**\n\nTransition smoothly into different industrial environments:\n\n- Oil and gas production facilities.\n- Large storage tanks.\n- Long pipelines stretching across the Texas landscape.\n- Industrial processing plants.\n- Refineries with illuminated structures.\n- Power generation facilities.\n\nShow realistic machinery, pipelines, and industrial operations.\n\n**Scene 3 – Technology and Automation**\n\nShow how modern technology supports the energy industry.\n\nInclude short cinematic shots of:\n- Industrial control panels.\n- Engineers monitoring equipment.\n- Modern control rooms with digital screens.\n- Flow measurement equipment.\n- Automated pipeline systems.\n- Industrial instrumentation.\n\nUse subtle glowing blue digital lines to represent connected systems and smart automation. Keep the technology visuals clean and realistic.\n\n**Scene 4 – Texas Energy Network**\n\nShow a wide aerial view of a large industrial energy facility at sunset. Subtle digital connections illuminate pipelines, production facilities, and processing plants, representing an integrated energy network.\n\nThe camera slowly pulls back, revealing the scale of the connected infrastructure.\n\n**Final Scene – Company Branding**\n\nTransition into a dark navy-blue background with elegant golden lighting.\n\nDisplay:\n\nTEXAS TECHNICAL SERVICES CO.\n\nComplete Automation | Metering | Instrumentation\n\nFrom Energy Production to Industrial Excellence.\n\nEnd with the company logo and website URL.\n\n**Overall Direction**\n\nThe video should communicate the strength, reliability, and technological expertise of Texas Technical Services.\n\nKeep the storytelling simple and visually driven. Focus on beautiful Texas landscapes, oil fields, industrial infrastructure, and modern automation technology.\n\nAvoid excessive text, floating labels, complicated holograms, unrealistic futuristic graphics, and unnecessary transitions.\n\nThe final result should look like a premium corporate brand film suitable for the homepage of an established Texas energy and industrial technology company.",
+    "audience": "",
+    "tone": "Clear and professional",
+    "durationSeconds": 30,
+    "formats": [
+      "landscape"
+    ]
+  },
+  "status": "complete",
+  "activeStage": "export",
+  "createdAt": "2026-12-15T06:45:40.715Z",
+  "updatedAt": "2026-12-15T07:23:28.712Z",
+  "stages": {
+    "brief": {
+      "status": "complete",
+      "message": "Brief saved locally.",
+      "updatedAt": "2026-12-15T06:45:40.715Z"
+    },
+    "capture": {
+      "status": "complete",
+      "message": "Website capture completed.",
+      "updatedAt": "2026-12-15T06:46:13.364Z",
+      "path": "texastechserv-com-f2b7be19/capture"
+    },
+    "source_review": {
+      "status": "complete",
+      "message": "You reviewed the captured page text.",
+      "updatedAt": "2026-12-15T06:46:50.998Z"
+    },
+    "storyboard": {
+      "status": "complete",
+      "message": "Revision 2 approved.",
+      "updatedAt": "2026-12-15T07:14:34.911Z"
+    },
+    "approval": {
+      "status": "complete",
+      "message": "Revision 2 approved.",
+      "updatedAt": "2026-12-15T07:14:34.911Z"
+    },
+    "media": {
+      "status": "complete",
+      "message": "Narration, timed captions, and music are verified and synchronized to the approved Revision 2 timeline.",
+      "updatedAt": "2026-12-15T07:22:18.749Z",
+      "narration": "audio/narration.wav",
+      "srt": "audio/captions.srt",
+      "vtt": "audio/captions.vtt",
+      "music": "audio/music-bed.wav",
+      "timeline": "audio/timeline.json",
+      "originalDurationSeconds": 30,
+      "alignedDurationSeconds": 15.833333333333334,
+      "adjustedScenes": [
+        "scene-01",
+        "scene-02",
+        "scene-03",
+        "scene-04"
+      ]
+    },
+    "footage": {
+      "status": "complete",
+      "message": "Approved all 4 generated scene clips after review.",
+      "updatedAt": "2026-12-15T07:22:30.531Z",
+      "revision": 2,
+      "clips": [
+        {
+          "sceneId": "scene-01",
+          "revision": 2,
+          "path": "assets/generated/scene-01-r2-802bbab4.mp4",
+          "width": 832,
+          "height": 480,
+          "durationSeconds": 1.373,
+          "frameCount": 33,
+          "fps": 24.03495994173343,
+          "playbackRate": 1.0061,
+          "seed": 1403302330,
+          "sizeBytes": 919848,
+          "sourceAssetId": null,
+          "sourceUrl": null,
+          "keyframePath": null,
+          "keyframePromptId": null,
+          "generationStrategy": "text-to-video",
+          "prompt": "Photorealistic live-action, one continuous shot; no cuts, added titles, captions, logos, or overlays.\nmain visual subject: Aerial drone shot of Texas oil fields\nsubject appearance: Vast landscape with pumpjacks moving slowly, oil wells, and industrial facilities \nphysical action: Camera smoothly travels forward over the horizon\nenvironment: Open Texas plains with scattered infrastructure\nbackground and environment: Distant hills and atmospheric haze\ncamera angle: High aerial wide shot\ncamera movement: Slow forward dolly\nlighting and visual style: Warm golden hour sunlight casting long shadows\nvisual style: Cinematic photorealistic 4K\nhuman or object movement: A continuous, physically plausible progression: Camera smoothly travels forward over the hor\nmotion progression: Frame 1-2 establishes the horizon; Frame 3-5 glides over pumpjacks; Frame 6 reveals more dis\nReviewed source context: Website: Texas Technical Service Company is an ISO 9001:2015 certified company established in 2008. \nDerive the scene from the reviewed business information; do not imitate a specific person's identity.\nExclude abstract geometry, glowing particles, unrelated futuristic imagery, and decorative shapes.",
+          "mode": "text-to-video",
+          "comfyPromptId": "46537271-10ff-44e1-adcf-8c9c41d99c01",
+          "visualRelevance": {
+            "status": "evaluated",
+            "relevant": true,
+            "score": 1,
+            "observedSubject": "Aerial drone shot of Texas oil fields",
+            "reason": "4/4 sampled frames matched; Frame 1: match (1.00) — The frame clearly shows a vast landscape with multiple pumpjacks (nodding donkeys), industrial facilities, and open plains under a warm golden sunset sky — matching the requested subject appearance. The camera angle is high aerial wide shot, lighting is consistent with golden hour, and distant hills/haze are visible in the background. No abstract geometry, glowing particles, or unrelated imagery is present. The scene aligns fully with the exact video prompt’s visual direction and motion progression for Frame 1-2 establishing the horizon. Frame 2: match (1.00) — The frame clearly shows a vast landscape with multiple pumpjacks (oil wells), industrial facilities, and open plains under warm golden-hour lighting — matching the requested subject, appearance, environment, background, camera angle, movement, lighting, and visual style. No abstract geometry, unrelated imagery, or decorative elements are present. The scene is photorealistic and cinematic, consistent with the prompt. Frame 3: match (1.00) — The frame clearly shows a high aerial wide shot of an open Texas plains landscape with multiple pumpjacks (oil wells) and industrial facilities under warm golden hour sunlight. The camera movement is consistent with a slow forward dolly, matching the requested visual direction and motion progression for Frame 3-5 gliding over pumpjacks. No abstract geometry, unrelated imagery, or decorative shapes are present; the scene aligns precisely with the exact video prompt. Frame 4: match (1.00) — The frame clearly shows a vast landscape w",
+            "frameChecks": [
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Aerial drone shot of Texas oil fields"
+              },
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Aerial drone shot of Texas oil fields"
+              },
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Aerial drone shot of Texas oil fields"
+              },
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Aerial drone shot of Texas oil fields"
+              }
+            ],
+            "motionCheck": {
+              "status": "passed",
+              "present": true,
+              "meanLumaDelta": 3.892,
+              "peakLumaDelta": 5.271,
+              "samples": 32,
+              "reason": "Frame-to-frame pixel differences confirm temporal motion."
+            }
+          },
+          "approved": true
+        },
+        {
+          "sceneId": "scene-02",
+          "revision": 2,
+          "path": "assets/generated/scene-02-r2-0b328c73.mp4",
+          "width": 832,
+          "height": 480,
+          "durationSeconds": 2.873,
+          "frameCount": 69,
+          "fps": 24.016707274625826,
+          "playbackRate": 0.98011,
+          "seed": 416591676,
+          "sizeBytes": 1656108,
+          "sourceAssetId": null,
+          "sourceUrl": null,
+          "keyframePath": null,
+          "keyframePromptId": null,
+          "generationStrategy": "text-to-video",
+          "prompt": "Photorealistic live-action, one continuous shot; no cuts, added titles, captions, logos, or overlays.\nmain visual subject: Industrial processing plants and pipelines\nsubject appearance: Large storage tanks, illuminated refinery structures, and long pipelines stretchin\nphysical action: Camera pans right to reveal connected facilities\nenvironment: Industrial zone with earthy tones and metallic surfaces\nbackground and environment: Sunset sky reflecting off metal surfaces\ncamera angle: Medium aerial tilt-down\ncamera movement: Smooth pan right\nlighting and visual style: Warm ambient light with artificial facility glows\nvisual style: Realistic industrial photography\nhuman or object movement: A continuous, physically plausible progression: Camera pans right to reveal connected facili\nmotion progression: Frame 1-3 shows storage tanks; Frame 4-6 follows pipeline lin\nReviewed source context: Website: We are committed to providing comprehensive end-to-end metering solutions through our strat\nDerive the scene from the reviewed business information; do not imitate a specific person's identity.\nExclude abstract geometry, glowing particles, unrelated futuristic imagery, and decorative shapes.",
+          "mode": "text-to-video",
+          "comfyPromptId": "829ba49e-9009-48d0-91eb-c96be254cd1e",
+          "visualRelevance": {
+            "status": "evaluated",
+            "relevant": true,
+            "score": 1,
+            "observedSubject": "Industrial processing plants and pipelines",
+            "reason": "4/4 sampled frames matched; Frame 1: match (1.00) — The frame clearly shows large storage tanks, illuminated refinery structures, and long pipelines stretching across the landscape. The camera angle is a medium aerial tilt-down, with warm ambient light from the sunset reflecting off metal surfaces. The visual style is realistic industrial photography, matching the requested scene. Frame 2: match (1.00) — The frame clearly shows large storage tanks, illuminated refinery structures, and long pipelines stretching across the landscape. The scene matches the requested subject of industrial infrastructure with no unrelated or abstract elements. Frame 3: match (1.00) — The frame clearly shows large storage tanks, illuminated refinery structures, and long pipelines stretching across the landscape. The scene matches the requested subject of industrial infrastructure with no unrelated or abstract elements. Frame 4: match (1.00) — The frame clearly shows large storage tanks, illuminated refinery structures, and long pipelines stretching across the landscape. The camera angle is a medium aerial tilt-down, with smooth pan right movement revealing connected facilities. The environment features earthy tones and metallic surfaces, with a sunset sky reflecting off metal surfaces. Lighting includes warm ambient light with artificial facility glows, matching the visual style of realistic industrial photography.",
+            "frameChecks": [
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Industrial processing plants and pipelines"
+              },
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Industrial processing plants and pipelines"
+              },
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Industrial processing plants and pipelines"
+              },
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Industrial processing plants and pipelines"
+              }
+            ],
+            "motionCheck": {
+              "status": "passed",
+              "present": true,
+              "meanLumaDelta": 8.761,
+              "peakLumaDelta": 17.103,
+              "samples": 68,
+              "reason": "Frame-to-frame pixel differences confirm temporal motion."
+            }
+          },
+          "approved": true
+        },
+        {
+          "sceneId": "scene-03",
+          "revision": 2,
+          "path": "assets/generated/scene-03-r2-b923f5bc.mp4",
+          "width": 832,
+          "height": 480,
+          "durationSeconds": 5.04,
+          "frameCount": 121,
+          "fps": 24.00793650793651,
+          "playbackRate": 0.93944,
+          "seed": 1838936194,
+          "sizeBytes": 817831,
+          "sourceAssetId": null,
+          "sourceUrl": null,
+          "keyframePath": null,
+          "keyframePromptId": null,
+          "generationStrategy": "text-to-video",
+          "prompt": "Photorealistic live-action, one continuous shot; no cuts, added titles, captions, logos, or overlays.\nmain visual subject: Engineers monitoring equipment in a control room\nsubject appearance: Highly trained engineers at modern control panels with digital screens showing flo\nphysical action: An engineer points to a screen while subtle glowing blue lines connect to nearby machinery visuals\nenvironment: Modern industrial control room with dark blue and golden lighting accent\nbackground and environment: Digital displays and technical instrumentation\ncamera angle: Medium close-up over shoulder\ncamera movement: Slow push-in\nlighting and visual style: Cool digital glow mixed with warm ambient light\nvisual style: Clean, realistic tech interface\nhuman or object movement: A continuous, physically plausible progression: An \nmotion progression: Frame 1-3 shows engineer\nReviewed source context: Website: Our Industrial Automation services focus on optimizing your industrial processes for improv\nDerive the scene from the reviewed business information; do not imitate a specific person's identity.\nExclude abstract geometry, glowing particles, unrelated futuristic imagery, and decorative shapes.",
+          "mode": "text-to-video",
+          "comfyPromptId": "4ed8dce9-f13a-46b8-bdcd-4ae512c5eeff",
+          "visualRelevance": {
+            "status": "evaluated",
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "Engineer at control panel; Engineer monitoring equipment in control room",
+            "reason": "4/4 sampled frames matched; Frame 1: match (0.95) — Frame clearly shows an engineer in a modern industrial control room pointing to a digital screen with flow/data visuals, matching the requested subject and action. Lighting is cool blue with warm ambient accents; camera angle is medium close-up over shoulder. No abstract geometry or unrelated imagery present. Frame 2: match (0.95) — The frame clearly shows an engineer at a modern control panel with digital screens displaying flow data. The engineer is pointing to a screen, matching the requested action. The environment matches the described industrial control room with dark blue and golden lighting accents. The camera angle is medium close-up over shoulder, consistent with the prompt. No abstract geometry or unrelated imagery is present. Frame 3: match (0.95) — Frame clearly shows an engineer in a modern industrial control room interacting with digital displays showing flow data, matching the requested subject and environment. Frame 4: match (0.95) — Frame clearly shows an engineer in a modern industrial control room interacting with digital displays showing flow data, matching the requested subject and environment.",
+            "frameChecks": [
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "Engineer at control panel"
+              },
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "Engineer monitoring equipment in control room"
+              },
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "Engineer at control panel"
+              },
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "Engineer at control panel"
+              }
+            ],
+            "motionCheck": {
+              "status": "passed",
+              "present": true,
+              "meanLumaDelta": 3.553,
+              "peakLumaDelta": 22.219,
+              "samples": 120,
+              "reason": "Frame-to-frame pixel differences confirm temporal motion."
+            }
+          },
+          "approved": true
+        },
+        {
+          "sceneId": "scene-04",
+          "revision": 2,
+          "path": "assets/generated/scene-04-r2-9ea72f8b.mp4",
+          "width": 832,
+          "height": 480,
+          "durationSeconds": 4.206,
+          "frameCount": 101,
+          "fps": 24.013314312886354,
+          "playbackRate": 1.01,
+          "seed": 1020872053,
+          "sizeBytes": 1539751,
+          "sourceAssetId": null,
+          "sourceUrl": null,
+          "keyframePath": null,
+          "keyframePromptId": null,
+          "generationStrategy": "text-to-video",
+          "prompt": "Photorealistic live-action, one continuous shot; no cuts, added titles, captions, logos, or overlays.\nmain visual subject: Wide aerial view of integrated energy facility\nsubject appearance: Large industrial complex with illuminated pipelines and processing plants\nphysical action: Camera slowly pulls back to reveal the full scale of the network\nenvironment: Sunset landscape surrounding the facility\nbackground and environment: Horizon fading into twilight\ncamera angle: High wide shot\ncamera movement: Slow pull-back (dolly out)\nlighting and visual style: Warm sunset transitioning to dusk\nvisual style: Cinematic epic scale\nhuman or object movement: A continuous, physically plausible progression: Camera slowly pulls back to reveal the full \nmotion progression: Frame 1-2 shows facility detail; Frame 3-5 expands view to show network connections.\nReviewed source context: Website: We provide metering control system upgrades, maintenance, and validation services for custo\nDerive the scene from the reviewed business information; do not imitate a specific person's identity.\nExclude abstract geometry, glowing particles, unrelated futuristic imagery, and decorative shapes.",
+          "mode": "text-to-video",
+          "comfyPromptId": "619a6183-1f6b-4f47-ab9e-cfae463d7ee2",
+          "visualRelevance": {
+            "status": "evaluated",
+            "relevant": true,
+            "score": 1,
+            "observedSubject": "Wide aerial view of integrated energy facility",
+            "reason": "4/4 sampled frames matched; Frame 1: match (1.00) — The frame clearly shows a large industrial complex with illuminated pipelines and processing plants, matching the requested subject. The camera angle is high wide shot, and the environment is a sunset landscape with horizon fading into twilight, consistent with the visual direction. No abstract geometry or unrelated imagery is present. Frame 2: match (1.00) — The frame clearly shows a large industrial complex with illuminated pipelines and processing plants, matching the requested subject. The camera angle is high wide shot, and the environment is a sunset landscape with horizon fading into twilight. Lighting is warm sunset transitioning to dusk, and visual style is cinematic epic scale. No abstract geometry, glowing particles, unrelated futuristic imagery, or decorative shapes are present. Frame 3: match (1.00) — The frame clearly shows a large industrial complex with illuminated pipelines and processing plants, matching the requested subject. The camera angle is high wide shot, consistent with the pull-back motion described in the prompt. Frame 4: match (1.00) — The frame clearly shows a large industrial complex with illuminated pipelines and processing plants, matching the requested subject. The camera angle is high wide shot, and the environment is a sunset landscape surrounding the facility, consistent with the visual direction.",
+            "frameChecks": [
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Wide aerial view of integrated energy facility"
+              },
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Wide aerial view of integrated energy facility"
+              },
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Wide aerial view of integrated energy facility"
+              },
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "Wide aerial view of integrated energy facility"
+              }
+            ],
+            "motionCheck": {
+              "status": "passed",
+              "present": true,
+              "meanLumaDelta": 4.591,
+              "peakLumaDelta": 12.127,
+              "samples": 100,
+              "reason": "Frame-to-frame pixel differences confirm temporal motion."
+            }
+          },
+          "approved": true
+        }
+      ]
+    },
+    "render": {
+      "status": "complete",
+      "message": "Rendered 1 video format.",
+      "updatedAt": "2026-12-15T07:23:28.712Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/texastechserv-com-f2b7be19-landscape.mp4",
+          "sizeBytes": 8887410,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15.9,
+          "hasAudio": true
+        }
+      ]
+    },
+    "quality": {
+      "status": "complete",
+      "message": "Output files exist and pass duration, dimensions, and audio-stream checks.",
+      "updatedAt": "2026-12-15T07:23:28.712Z"
+    },
+    "export": {
+      "status": "complete",
+      "message": "Preview and download your generated video files.",
+      "updatedAt": "2026-12-15T07:23:28.712Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/texastechserv-com-f2b7be19-landscape.mp4",
+          "sizeBytes": 8887410,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15.9,
+          "hasAudio": true
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/texastechserv-com-f2b7be19-landscape.mp4",
+      "sizeBytes": 8887410,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 15.9,
+      "hasAudio": true
+    }
+  ],
+  "storyboardRevision": 2,
+  "approvedRevision": 2,
+  "approvedGeneratedSceneIds": [
+    "scene-01",
+    "scene-02",
+    "scene-03",
+    "scene-04"
+  ],
+  "approvedGeneratedRevision": 2,
+  "selectedAssetIds": [
+    "img-3a139cd65b9e1704",
+    "img-b057357a570726f3",
+    "img-4746c9adc63f6fc2",
+    "img-cbab71f54ff21b5e"
+  ]
+}

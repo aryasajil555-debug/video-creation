@@ -1,0 +1,87 @@
+{
+	"systeminfo": "WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "small",
+		"multilingual": false,
+		"vocab": 51864,
+		"audio": {
+			"ctx": 1500,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"text": {
+			"ctx": 448,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"mels": 80,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/home/sijo/.cache/hyperframes/whisper/models/ggml-small.en.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:02,420"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 2420
+			},
+			"text": " Construction intelligence is evolving."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,420",
+				"to": "00:00:06,340"
+			},
+			"offsets": {
+				"from": 2420,
+				"to": 6340
+			},
+			"text": " Move beyond workflow-first systems that merely store records."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,340",
+				"to": "00:00:10,860"
+			},
+			"offsets": {
+				"from": 6340,
+				"to": 10860
+			},
+			"text": " Analyze trends and historical data for actionable recommendations."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:10,860",
+				"to": "00:00:14,940"
+			},
+			"offsets": {
+				"from": 10860,
+				"to": 14940
+			},
+			"text": " Take control of your data with enterprise on-premise deployment."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:14,940",
+				"to": "00:00:18,440"
+			},
+			"offsets": {
+				"from": 14940,
+				"to": 18440
+			},
+			"text": " Base AI brings construction project information together."
+		}
+	]
+}

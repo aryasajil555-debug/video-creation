@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "id": "aibqs-real-visual-validation-f79e254b",
+  "name": "AIBQS · Real Visual Validation",
+  "brief": {
+    "url": "https://aibqs.com/",
+    "prompt": "Create a factual product demonstration of Space BQS, the bunker quantity survey software. Show real marine surveyors recording tank soundings on deck, then a supervisor reviewing survey calculations and finalized PDF/Excel records in an office. Use the actual captured app screens where relevant. Include offline capture and reporting only when supported by the reviewed site. Realistic maritime settings, documentary-commercial camera work and natural lighting. Do not invent customers, vessel names, results or product features. End with a simple invitation to request a demo at aibqs.com.",
+    "audience": "",
+    "tone": "Clear and professional",
+    "durationSeconds": 30,
+    "formats": [
+      "landscape"
+    ]
+  },
+  "status": "complete",
+  "activeStage": "export",
+  "createdAt": "2026-12-14T11:35:33.087Z",
+  "updatedAt": "2026-12-14T12:22:26.508Z",
+  "stages": {
+    "brief": {
+      "status": "complete",
+      "message": "Brief saved locally.",
+      "updatedAt": "2026-12-14T11:35:33.087Z"
+    },
+    "capture": {
+      "status": "complete",
+      "message": "Website capture completed.",
+      "updatedAt": "2026-12-14T11:36:02.101Z",
+      "path": "aibqs-real-visual-validation-f79e254b/capture"
+    },
+    "source_review": {
+      "status": "complete",
+      "message": "You reviewed the captured page text.",
+      "updatedAt": "2026-12-14T11:38:04.893Z"
+    },
+    "storyboard": {
+      "status": "complete",
+      "message": "Revision 2 approved.",
+      "updatedAt": "2026-12-14T11:42:40.112Z"
+    },
+    "approval": {
+      "status": "complete",
+      "message": "Revision 2 approved.",
+      "updatedAt": "2026-12-14T11:42:40.112Z"
+    },
+    "media": {
+      "status": "complete",
+      "message": "Narration, timed captions, and an original ambient bed are ready. Scene timing was aligned to narration; final runtime is 14.90 seconds.",
+      "updatedAt": "2026-12-14T11:43:06.861Z",
+      "narration": "audio/narration.wav",
+      "srt": "audio/captions.srt",
+      "vtt": "audio/captions.vtt",
+      "music": "audio/music-bed.wav",
+      "timeline": "audio/timeline.json",
+      "originalDurationSeconds": 30,
+      "alignedDurationSeconds": 14.9,
+      "adjustedScenes": [
+        "scene-01",
+        "scene-02",
+        "scene-03"
+      ]
+    },
+    "footage": {
+      "status": "complete",
+      "message": "Approved all 3 generated scene clips after review.",
+      "updatedAt": "2026-12-14T12:21:28.178Z",
+      "revision": 2,
+      "clips": [
+        {
+          "sceneId": "scene-01",
+          "revision": 2,
+          "path": "assets/generated/scene-01-r2-eb5e2977.mp4",
+          "width": 832,
+          "height": 480,
+          "durationSeconds": 5.04,
+          "frameCount": 121,
+          "fps": 24.00793650793651,
+          "playbackRate": 0.94531,
+          "seed": 97578996,
+          "sizeBytes": 863051,
+          "sourceAssetId": null,
+          "sourceUrl": null,
+          "prompt": "Photorealistic live-action, one continuous shot. No cuts, typography, logos, or overlays.\nmain visual subject: A marine surveyor in safety gear holding a phone on a working ship deck\naction: checks a tank sounding instrument, then records the reading on the phone\nbackground and environment: real vessel deck with railings and tank infrastructure; no visible vessel name or fabricated markings\nhuman or object movement: the surveyor shifts between instrument and phone; natural clothing movement in a light sea breeze\ncamera movement: steady shoulder-height documentary follow shot, medium-wide so the person and deck are clear\nlighting and visual style: natural daylight, realistic observational commercial footage.\nReviewed site context: Website: Choose the vessel or scan its QR code. Start the right survey with the tank register and reference data in cont\nText-to-video: show the named real-world subject, not a generic technology montage.\nCorrection: keep the named subject large, recognizable, and visibly performing the requested action throughout.\nExclude abstract geometry, glowing particles, unrelated futuristic imagery, and decorative shapes.",
+          "mode": "text-to-video",
+          "comfyPromptId": "e54cb032-f038-407d-9f76-785efb7523e9",
+          "visualRelevance": {
+            "status": "evaluated",
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "marine surveyor in safety gear holding a phone on a working ship deck",
+            "reason": "4/4 sampled frames matched; Frame 1: match (0.95) — The frame clearly shows a person wearing high-visibility orange/green workwear standing on a ship’s deck with railings and tank infrastructure visible. The subject is holding a smartphone up as if recording or checking a reading, matching the requested action of shifting between instrument and phone. Lighting is natural daylight, camera angle is medium-wide at shoulder height, and there are no vessel names or fabricated markings. This frame aligns closely with the exact video prompt and scene title. Frame 2: match (0.95) — The frame clearly shows a person wearing high-visibility orange/green workwear standing on a ship’s deck, holding a smartphone and looking at it while leaning against the railing. This matches the requested subject and action of checking an instrument (implied by posture) and recording a reading. The background is consistent with a real vessel deck with railings and no visible vessel name or fabricated markings. Lighting is natural daylight, and the shot is medium-wide and steady, matching the camera direction. Frame 3: match (0.95) — The frame clearly shows the main visual subject: a marine surveyor wearing high-visibility orange/green workwear standing on a real vessel deck with railings and tank infrastructure visible. The person is holding a smartphone mounted on a stand, consistent with recording or checking readings. No fabricated markings, logos, or overlays are present. Lighting is natural daylight, matching the requested style. Frame 4: match (0.95) — The frame clearly shows a person wearing an ",
+            "frameChecks": [
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "marine surveyor in safety gear holding a phone on a working ship deck"
+              },
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "marine surveyor in safety gear holding a phone on a working ship deck"
+              },
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "marine surveyor in safety gear holding a phone on a working ship deck"
+              },
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "marine surveyor in safety gear holding a phone on a working ship deck"
+              }
+            ]
+          },
+          "approved": true
+        },
+        {
+          "sceneId": "scene-02",
+          "revision": 2,
+          "path": "assets/generated/scene-02-r2-e104d8f3.mp4",
+          "width": 832,
+          "height": 480,
+          "durationSeconds": 2.373,
+          "frameCount": 57,
+          "fps": 24.020227560050568,
+          "playbackRate": 0.98958,
+          "seed": 1879581451,
+          "sizeBytes": 292717,
+          "sourceAssetId": "img-14d871a0f0626d69",
+          "sourceUrl": "https://www.aibqs.com/_next/image?url=%2Fassets%2Fmobile_image%2FWhatsApp%2520Image%25202026-10-09%2520at%252011.09.07%2520PM%2520(8).jpeg&w=3840&q=75",
+          "prompt": "Photorealistic live-action, one continuous shot. No cuts or added titles, captions, logos, or overlays; preserve any UI already inside the reference.\nmain visual subject: The exact approved Space BQS calculation-breakdown screen shown on a mobile phone\naction: A surveyor’s thumb taps the existing Calculation Breakdown tab and scrolls the existing tank-level details; preserve the reference layout an\nbackground and environment: phone held in a real shipboard work area, softly blurred deck\nhuman or object movement: one natural thumb tap and a short scroll, screen content rema\ncamera movement: slow close push-in on the screen with a slight handheld drift\nlighting and visual style: realistic natural reflections, documentary product photography; pre\nUse only the approved scene and reference; invent no claims or displayed data.\nUse the approved image as exact subject anchor; preserve its layout and any visible screen text/data unchanged. Add no controls, numbers, or UI. Ref: Space BQS calculation breakdown showing custody transfer mass, tank-level calcul.\nCorrection: keep the named subject large, recognizable, and visibly performing the requested action throughout.\nExclude abstract geomet",
+          "mode": "image-to-video",
+          "comfyPromptId": "06d8d831-8a8c-4009-9f60-5aee7cb0158a",
+          "visualRelevance": {
+            "status": "evaluated",
+            "relevant": false,
+            "score": 0.338,
+            "observedSubject": "The exact approved Space BQS calculation-breakdown screen shown on a mobile phone; A dark, almost black frame with a small portion of a finger visible in the bottom-left corner.; A completely black frame with a faint, blurry reddish shape at the bottom left.; A black screen with illegible white text lines and a small UI element in the bottom-left corner.",
+            "reason": "1/4 sampled frames matched; Frame 1: match (1.00) — This frame clearly shows the requested subject: the 'Calculation Breakdown' tab is active, displaying the 'CUSTODY TRANSFER MASS' of '65.160 MT' for 'VLSFO'. The layout and all displayed text/values are preserved as per the reference image. Frame 2: mismatch (0.10) — The frame is completely unreadable and does not show the requested 'Space BQS calculation-breakdown screen'. It fails to display any UI elements, text, or data. The action (thumb tapping/scrolling) is not clearly depicted as interacting with a screen, and the background is indistinguishable from a shipboard work area. Frame 3: mismatch (0.10) — The frame is entirely dark and unreadable. It fails to show the requested 'Space BQS calculation-breakdown screen' or any part of the shipboard environment. The content does not match the approved scene or video prompt. Frame 4: mismatch (0.15) — The frame shows only unreadable text on a black background; it does not display the approved Space BQS calculation-breakdown screen, nor any shipboard environment or thumb interaction. The subject is absent and the content is unrelated to the requested scene.",
+            "frameChecks": [
+              {
+                "relevant": true,
+                "score": 1,
+                "observedSubject": "The exact approved Space BQS calculation-breakdown screen shown on a mobile phone"
+              },
+              {
+                "relevant": false,
+                "score": 0.1,
+                "observedSubject": "A dark, almost black frame with a small portion of a finger visible in the bottom-left corner."
+              },
+              {
+                "relevant": false,
+                "score": 0.1,
+                "observedSubject": "A completely black frame with a faint, blurry reddish shape at the bottom left."
+              },
+              {
+                "relevant": false,
+                "score": 0.15,
+                "observedSubject": "A black screen with illegible white text lines and a small UI element in the bottom-left corner."
+              }
+            ]
+          },
+          "approved": true
+        },
+        {
+          "sceneId": "scene-03",
+          "revision": 2,
+          "path": "assets/generated/scene-03-r2-5bb49492.mp4",
+          "width": 832,
+          "height": 480,
+          "durationSeconds": 3.206,
+          "frameCount": 77,
+          "fps": 24.017467248908297,
+          "playbackRate": 1.01316,
+          "seed": 113457911,
+          "sizeBytes": 470213,
+          "sourceAssetId": null,
+          "sourceUrl": null,
+          "prompt": "Photorealistic live-action, one continuous shot. No cuts, typography, logos, or overlays.\nmain visual subject: A marine survey supervisor seated at a desk\naction: reviews a finalized survey report displayed on a monitor, switching attention between the report and a paper sounding record\nbackground and environment: practical shore-side marine office with daylight through a window; no company or vessel logos\nhuman or object movement: small head turn and one mouse movement while reviewing the report\ncamera movement: restrained slow lateral move from the person toward the monitor, keeping the person and report visible without\nlighting and visual style: soft natural office light, realistic documentary-commercial footage.\nReviewed site context: Website: Review calculation details, manage vessel master data, follow survey status, and retrieve issued PDF certificat\nText-to-video: show the named real-world subject, not a generic technology montage.\nCorrection: keep the named subject large, recognizable, and visibly performing the requested action throughout.\nExclude abstract geometry, glowing particles, unrelated futuristic imagery, and decorative shapes.",
+          "mode": "text-to-video",
+          "comfyPromptId": "741e476f-919a-40ee-a593-9e8267609a1b",
+          "visualRelevance": {
+            "status": "evaluated",
+            "relevant": false,
+            "score": 0.825,
+            "observedSubject": "A marine survey supervisor seated at a desk; A man in a white shirt seated at a desk, viewed from behind/side.; A man in a white shirt seated at a desk",
+            "reason": "3/4 sampled frames matched; Frame 1: match (0.95) — The frame clearly shows an older man in a white shirt sitting at a desk in an office setting with daylight through a window. He is looking at a computer monitor which displays what appears to be a report or document, and there are papers on the desk consistent with a 'paper sounding record'. The scene matches the requested subject and action of reviewing a report. Frame 2: match (0.95) — The frame clearly shows the requested subject (a marine survey supervisor) performing the action of reviewing a report on a monitor and a paper document. The setting is a practical office with daylight through a window. There are no company or vessel logos visible. The lighting is soft and natural, matching the realistic documentary-commercial style. Frame 3: mismatch (0.45) — The frame shows a generic office scene with a man looking at a computer monitor displaying an application interface (possibly 'dataMatics'). While the subject is present and the setting matches the 'practical shore-side marine office' description, the specific action of reviewing a 'finalized survey report' and switching attention to a 'paper sounding record' is not clearly depicted. The screen content appears to be a software dashboard rather than a finalized report document, and there is no visible paper document being referenced or switched between. Furthermore, the prompt explicitly forbids 'typography, logos, or overlays,' but the monitor displays a branded application interface with text and UI elements that violate this constraint. Therefore, this frame does n",
+            "frameChecks": [
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "A marine survey supervisor seated at a desk"
+              },
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "A man in a white shirt seated at a desk, viewed from behind/side."
+              },
+              {
+                "relevant": false,
+                "score": 0.45,
+                "observedSubject": "A man in a white shirt seated at a desk"
+              },
+              {
+                "relevant": true,
+                "score": 0.95,
+                "observedSubject": "A marine survey supervisor seated at a desk"
+              }
+            ]
+          },
+          "approved": true
+        }
+      ]
+    },
+    "render": {
+      "status": "complete",
+      "message": "Rendered 1 video format.",
+      "updatedAt": "2026-12-14T12:22:26.508Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/aibqs-real-visual-validation-f79e254b-landscape.mp4",
+          "sizeBytes": 5648467,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15,
+          "hasAudio": true
+        }
+      ]
+    },
+    "quality": {
+      "status": "complete",
+      "message": "Output files exist and pass duration, dimensions, and audio-stream checks.",
+      "updatedAt": "2026-12-14T12:22:26.508Z"
+    },
+    "export": {
+      "status": "complete",
+      "message": "Preview and download your generated video files.",
+      "updatedAt": "2026-12-14T12:22:26.508Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/aibqs-real-visual-validation-f79e254b-landscape.mp4",
+          "sizeBytes": 5648467,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15,
+          "hasAudio": true
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/aibqs-real-visual-validation-f79e254b-landscape.mp4",
+      "sizeBytes": 5648467,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 15,
+      "hasAudio": true
+    }
+  ],
+  "storyboardRevision": 2,
+  "approvedRevision": 2,
+  "approvedGeneratedSceneIds": [
+    "scene-01",
+    "scene-02",
+    "scene-03"
+  ],
+  "approvedGeneratedRevision": 2,
+  "selectedAssetIds": [
+    "img-5fca87ee2b6b7d42",
+    "img-14d871a0f0626d69",
+    "img-5a4332ef651b50d9",
+    "img-3488745af0029f04",
+    "img-0015dc7ab7ca3e3c"
+  ]
+}

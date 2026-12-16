@@ -1,0 +1,65 @@
+{
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "Intro",
+      "startSeconds": 0,
+      "durationSeconds": 5,
+      "onScreen": "Space BQS: Bunker Quantity Survey Software",
+      "visual": "A kinetic-type graphic introduces the Space BQS logo and tagline 'Offline bunker quantity survey software for marine survey teams' with a subtle fade-in motion.",
+      "narration": "Introducing Space BQS, offline bunker quantity survey software designed specifically for marine survey teams. We help you capture tank readings, review fuel calculations, and issue reports instantly.",
+      "visualMode": "kinetic-type",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "timeline",
+      "evidenceIds": [
+        "fact-31a16faf723975"
+      ]
+    },
+    {
+      "id": "scene-02",
+      "title": "Workflow Overview",
+      "startSeconds": 5,
+      "durationSeconds": 8,
+      "onScreen": "From Deck to Desk. See It in Action.",
+      "visual": "An inspired-graphic animation shows a smartphone scanning a QR code on a vessel, transitioning smoothly to a tablet displaying tank telemetry data with gentle camera movement following the scan path.",
+      "narration": "Built for phones, tablets, and desktops, our workflow moves seamlessly from deck capture to desk review. Scan a vessel QR, select your survey type, and keep full context throughout the job.",
+      "visualMode": "inspired-graphic",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "split-left",
+      "transition": "push-left",
+      "graphicType": "timeline",
+      "evidenceIds": [
+        "fact-5baf23460eb839",
+        "fact-16e43b673cfc2f"
+      ]
+    },
+    {
+      "id": "scene-03",
+      "title": "Demo Request CTA",
+      "startSeconds": 13,
+      "durationSeconds": 17,
+      "onScreen": "Request a Demo | Space BQS",
+      "visual": "A source-image scene displays the 'Request a Demo' form interface with fields for name, email, and company details highlighted. The camera slowly zooms in on the submit button.",
+      "narration": "Ready to see if Space BQS fits your operation? Request a demo today. Tell us about your team, workflows, and survey types like delivery, ROB, or debunkering. We reply directly with a walkthrough tailored to your needs.",
+      "visualMode": "inspired-graphic",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "timeline",
+      "evidenceIds": [
+        "fact-1f2ba8d53bd43a"
+      ]
+    }
+  ],
+  "totalDurationSeconds": 30,
+  "factualityNotes": [
+    "All claims are supported by provided evidenceIds.",
+    "No invented features or metrics were used."
+  ],
+  "projectName": "aibqs.com"
+}

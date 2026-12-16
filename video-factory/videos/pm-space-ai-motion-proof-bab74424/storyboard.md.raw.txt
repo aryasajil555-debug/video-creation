@@ -1,0 +1,37 @@
+{
+  "scenes": [
+    {
+      "title": "Intro: The New Era of Construction",
+      "durationSeconds": 5,
+      "onScreen": "Space AI: One AI Platform. Every Construction Decision",
+      "visual": "Kinetic typography animates the headline 'Space AI' over a dark background, transitioning to an inspired graphic showing abstract nodes connecting to form a unified network structure.",
+      "narration": "Construction intelligence is evolving. Space AI unifies BIM, planning, scheduling, procurement, and cost into one intelligent platform designed for modern delivery.","visualMode":"kinetic-type","assetIds":[],"motionPreset":"pan-right","layoutPreset":"centered","transition":"cut","graphicType":"network","evidenceIds":["fact-08cc3e9be222fa","fact-c15428ec0b80ef"]},
+    {
+      "title": "System of Intelligence",
+      "durationSeconds": 6,
+      "onScreen": "From Fragmented Systems to Intelligent Core",
+      "visual": "Inspired graphic illustrates a split screen: on the left, disconnected boxes labeled 'Legacy Data' fade away; on the right, a glowing central core synthesizes data streams into actionable insights.",
+      "narration": "Move beyond workflow-first systems that merely store records. Space AI treats intelligence as the operating layer, synthesizing project context to drive breakthroughs and automate complexity.",
+      "visualMode":"inspired-graphic","assetIds":[],"motionPreset":"pan-left","layoutPreset":"split-left","transition":"cut","graphicType":"network","evidenceIds":["fact-a3b2c9b83ebb22","fact-dc83a5a8806e9d"]},
+    {
+      "title": "Predictive Capabilities",
+      "durationSeconds": 7,
+      "onScreen": "Predict Delays. Optimize Resources.",
+      "visual": "Source image img-35801ae0593e2835 displays a dashboard interface with predictive analytics charts and delay indicators highlighted in green and red.",
+      "narration": "Analyze trends and historical data for actionable recommendations. Predict delays up to 45 days ahead and optimize resource allocation to ensure projects stay on schedule.",
+      "visualMode":"source-image","assetIds":["img-35801ae0593e2835"],"motionPreset":"pan-left","layoutPreset":"full-bleed","transition":"cut","graphicType":"network","evidenceIds":["fact-adfbc04eaba0bf","fact-5bc6166b449213"]},
+    {
+      "title": "Unified Data Control",
+      "durationSeconds": 7,
+      "onScreen": "Data Residency. Regional Control.",
+      "visual": "Inspired graphic maps out server locations across Saudi Arabia, UAE, US, Singapore, and India with secure data icons pulsing in each region.",
+      "narration": "Take control of your data with enterprise on-premise deployment. Project data is locally hosted in secure regional data centers across the globe, ensuring confidentiality and round-the-clock support.",
+      "visualMode":"inspired-graphic","assetIds":[],"motionPreset":"pan-right","layoutPreset":"centered","transition":"cut","graphicType":"network","evidenceIds":["fact-fa7b15d4659cbc","fact-40d3ec1b630b8d"]},
+    {
+      "title": "Conclusion & CTA",
+      "durationSeconds": 5,
+      "onScreen": "Think Construction. Think Space AI.",
+      "visual": "Source image img-7fa7252e660a5dcd shows a stylized ecosystem diagram of products and services converging into the Space AI platform logo.",
+      "narration": "From safety automation to cost tracking, Space AI is the complete decision intelligence platform. Start your free trial today and transform your workflow without writing code.",
+      "visualMode":"source-image","assetIds":["img-7fa7252e660a5dcd"],"motionPreset":"pan-left","layoutPreset":"full-bleed","transition":"cut","graphicType":"network","evidenceIds":["fact-217a41b24eda7e","fact-fc8f323ee5b864"]}
+    ],"factualityNotes":[]}

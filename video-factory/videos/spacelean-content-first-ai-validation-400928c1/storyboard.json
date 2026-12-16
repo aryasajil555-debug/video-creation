@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "createdAt": "2026-12-14T12:56:56.927Z",
+  "totalDurationSeconds": 30,
+  "creativeStrategy": {
+    "companySummary": "SpaceLean is the AI-native Digital Construction Brain for general contractors and project owners.",
+    "offerings": [
+      "AI-powered task management platform",
+      "Intelligent task breakdown",
+      "Automated scheduling",
+      "Real-time collaboration",
+      "Kanban boards, calendar views, priority tracking"
+    ],
+    "problemsSolved": [
+      "Manual planning tools require hours of setup before execution",
+      "Excel requires manual task creation and formula-based scheduling",
+      "Trello depends on manual input for task creation and organization",
+      "Teams spend more time planning work than doing it",
+      "Decision fatigue from maintaining static templates"
+    ],
+    "targetAudience": "Construction project owners, contractors, consultants, and project teams",
+    "valueProposition": "Transform planning from manual organization to intelligent automation, allowing teams to focus on execution instead of organization.",
+    "mainMessage": "SpaceLean uses AI to automatically generate task breakdowns, optimize schedules, and adapt plans in real time, reducing planning time significantly.",
+    "selectedTopics": [
+      "AI-Powered Intelligence",
+      "Intelligent Task Breakdown",
+      "Automatic Scheduling",
+      "Real-Time Collaboration",
+      "Complete Task Visibility"
+    ],
+    "storyline": "Start with the problem of manual planning inefficiency. Introduce SpaceLean as the AI-native solution that automates task breakdown and scheduling. Highlight real-time collaboration features like live updates and Kanban boards. Conclude with a call to action to request a demo.",
+    "callToAction": "Book a free SpaceLean demo to see how AI construction scheduling, 4D BIM automation, and smart Kanban boards help teams deliver projects faster.",
+    "evidenceIds": [
+      "fact-167244bd02f05d",
+      "fact-c26e8b1d7147c0",
+      "fact-fbe2a25328f948",
+      "fact-982afeb4bce342",
+      "fact-b7b60a144a4abc",
+      "fact-4e2114a6408a49",
+      "fact-8796deb7b0878a"
+    ]
+  },
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "The Manual Planning Struggle",
+      "startSeconds": 0,
+      "durationSeconds": 6,
+      "onScreen": "Manual Planning Takes Time",
+      "visual": "Subject: A construction project manager reviewing printed work schedules at a site-office table. Subject appearance: Adult professional in ordinary site-appropriate workwear and a hard hat set aside nearby; natural, non-stereotyped appearance. Action: The manager compares several paper sheets, marks a task with a pencil, pauses, and turns to another page. Environment: A real construction-site office with a window onto active work. Background: Softly focused site activity and neatly stacked plans; no readable writing, logos, invented screens, or branded clothing. Camera angle: Eye-level medium shot with the plans visible in the foreground. Camera movement: Slow, steady push-in across the table toward the manager. Lighting: Soft natural daylight. Visual style: Photorealistic documentary-commercial footage. Motion progression: Hands sort and mark plans; the manager looks across the pages as the camera advances smoothly.",
+      "narration": "Project planning has traditionally relied on manual tools like Excel spreadsheets and Kanban boards. While effective for organizing tasks, they require significant manual effort to maintain.",
+      "visualMode": "generated-video",
+      "generationStrategy": "text-to-video",
+      "assetIds": [],
+      "motionPreset": "draw-on",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-b1760393f18d75",
+        "fact-20c3a46c9ee38d"
+      ]
+    },
+    {
+      "id": "scene-02",
+      "title": "Turn Complexity into Tasks",
+      "startSeconds": 6,
+      "durationSeconds": 6,
+      "onScreen": "Complex Work → Actionable Tasks",
+      "visual": "A clean kinetic-typography scene: the approved phrase appears in two readable steps, “Complex work” then “Actionable tasks”. Use typography only on a restrained brand-color background; no invented interface, charts, shapes, particles, icons, or unsupported claim.",
+      "narration": "SpaceLean transforms planning from manual organization to intelligent automation. Our AI breaks down complex projects into actionable tasks automatically.",
+      "visualMode": "kinetic-type",
+      "generationStrategy": "text-to-video",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "split-left",
+      "transition": "push-left",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-01c13bf86ae1fd",
+        "fact-982afeb4bce342"
+      ]
+    },
+    {
+      "id": "scene-03",
+      "title": "Planning for the Jobsite",
+      "startSeconds": 12,
+      "durationSeconds": 6,
+      "onScreen": "Plans That Reflect Real Work",
+      "visual": "Subject: A construction superintendent and a colleague reviewing a large printed project plan together. Subject appearance: Two distinct adult professionals in practical, unbranded workwear; hard hats worn only in the active site area. Action: They compare the paper plan with the visible construction progress, point to a section, and agree on the next step. Environment: A real jobsite perimeter beside a partially built structure. Background: Concrete, structural framing, and distant workers softly in focus, with safe separation from active machinery. Camera angle: Over-the-shoulder medium-wide angle that reveals both people and the site. Camera movement: Smooth lateral tracking move at walking pace, no cuts. Lighting: Diffuse natural daylight. Visual style: Photorealistic documentary-commercial footage. Motion progression: The pair walk a few steps, pause to compare the plan, and gesture toward the site while the camera tracks beside them. No legible documents, product UI, logos, overlays, or fabricated data.",
+      "narration": "Intelligent platforms introduce a new approach—automatically breaking down complex work, scheduling timelines, and optimizing workflows without constant human intervention.",
+      "visualMode": "generated-video",
+      "generationStrategy": "text-to-video",
+      "assetIds": [],
+      "motionPreset": "draw-on",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-bc5fabafda4f7e",
+        "fact-167244bd02f05d"
+      ]
+    },
+    {
+      "id": "scene-04",
+      "title": "Keep Teams in Sync",
+      "startSeconds": 18,
+      "durationSeconds": 6,
+      "onScreen": "Real-Time Team Collaboration",
+      "visual": "Subject: Two construction team members walking together on a safe site path while reviewing a folded paper plan. Subject appearance: Adult coworkers in practical, unbranded site-appropriate clothing and visible safety gear. Action: They walk, exchange a brief comment, and point to a physical project area. Environment: An active but controlled construction site walkway. Background: Scaffolding and unfinished structure at a safe distance, a few workers in the distance. Camera angle: Eye-level medium two-shot. Camera movement: Smooth side-by-side tracking shot, maintaining natural pace and clear faces. Lighting: Natural daylight with soft shadows. Visual style: Photorealistic documentary-commercial footage, consistent with the earlier site-office scene. Motion progression: Steady walking, a natural glance and gesture, then both look toward the work area as the camera tracks smoothly. No floating bubbles, text overlays, logos, or fake product screens.",
+      "narration": "Stay in sync with your team through live updates, comments, and activity feeds. Kanban boards, calendar views, and priority tracking all in one unified platform.",
+      "visualMode": "generated-video",
+      "generationStrategy": "text-to-video",
+      "assetIds": [],
+      "motionPreset": "kinetic-type",
+      "layoutPreset": "editorial",
+      "transition": "push-right",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-4e2114a6408a49",
+        "fact-8796deb7b0878a"
+      ]
+    },
+    {
+      "id": "scene-05",
+      "title": "See SpaceLean in Action",
+      "startSeconds": 24,
+      "durationSeconds": 6,
+      "onScreen": "Book a Free SpaceLean Demo",
+      "visual": "A refined end card using kinetic typography only: “Book a free SpaceLean demo” followed by the approved call to action. Use the project name as text branding; no fabricated logo, interface, button, statistics, abstract shapes, or particles.",
+      "narration": "Book a free SpaceLean demo to see how AI construction scheduling, 4D BIM automation, and smart Kanban boards help teams deliver projects faster. Fill out the form below and we'll be in touch.",
+      "visualMode": "kinetic-type",
+      "generationStrategy": "text-to-video",
+      "assetIds": [],
+      "motionPreset": "draw-on",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-167244bd02f05d"
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-14T12:58:07.855Z"
+}

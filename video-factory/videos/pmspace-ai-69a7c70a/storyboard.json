@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "createdAt": "2026-12-11T08:06:50.176Z",
+  "totalDurationSeconds": 30,
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "The Future of Construction",
+      "startSeconds": 0,
+      "durationSeconds": 6,
+      "onScreen": "Futuristic construction site visuals with sleek animations and a glowing AI interface overlay.",
+      "visual": "A dynamic montage of modern building sites transitioning into digital holographic overlays showing data streams and predictive models.",
+      "narration": "Welcome to the future of construction. Space AI brings intelligent solutions to the AEC industry, transforming how projects are managed and delivered."
+    },
+    {
+      "id": "scene-02",
+      "title": "System of Intelligence",
+      "startSeconds": 6,
+      "durationSeconds": 6,
+      "onScreen": "Split screen comparison: 'Legacy System' showing static records vs. 'Space AI' showing active prediction layers.",
+      "visual": "Animation contrasting a static document repository with an active intelligence layer that synthesizes project context and predicts outcomes.",
+      "narration": "Move beyond simple record-keeping. Space AI operates as a true system of intelligence, answering not just what happened, but what will happen next."
+    },
+    {
+      "id": "scene-03",
+      "title": "Predictive Analytics",
+      "startSeconds": 12,
+      "durationSeconds": 6,
+      "onScreen": "Dashboard view showing a timeline extending forward with highlighted risk indicators and delay warnings.",
+      "visual": "A digital timeline visualization where potential schedule risks appear as glowing alerts weeks in advance of actual impact.",
+      "narration": "Predict delays up to 45 days ahead. Our platform uses predictive analytics to identify risks before they affect your project timeline or budget."
+    },
+    {
+      "id": "scene-04",
+      "title": "Unified Platform",
+      "startSeconds": 18,
+      "durationSeconds": 6,
+      "onScreen": "Icons for BIM, Scheduling, Cost, and Documents merging into a single central cube labeled 'Space AI'.",
+      "visual": "Various construction data icons—BIM models, schedules, cost charts—flowing into a unified central hub representing the Space AI operating system.",
+      "narration": "Connect BIM, planning, scheduling, procurement, and cost in one platform. Space AI unifies fragmented systems into a single intelligent core."
+    },
+    {
+      "id": "scene-05",
+      "title": "Global Security & Support",
+      "startSeconds": 24,
+      "durationSeconds": 6,
+      "onScreen": "Map view highlighting secure regional data centers with flags for USA, UAE, Singapore, India, and others.",
+      "visual": "A map graphic displaying secure regional data centers across the USA, UAE, Singapore, India, and other locations with corresponding flags.",
+      "narration": "Safeguard your data with local servers in multiple regions. Experience 24/7 support and build smarter with Space AI today."
+    }
+  ]
+}

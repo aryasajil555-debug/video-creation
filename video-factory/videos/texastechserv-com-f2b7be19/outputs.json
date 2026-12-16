@@ -1,0 +1,16 @@
+{
+  "revision": 2,
+  "generatedAt": "2026-12-15T07:23:28.712Z",
+  "audio": "Local Kokoro narration, Whisper captions, and original synthesized ambient bed.",
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/texastechserv-com-f2b7be19-landscape.mp4",
+      "sizeBytes": 8887410,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 15.9,
+      "hasAudio": true
+    }
+  ]
+}

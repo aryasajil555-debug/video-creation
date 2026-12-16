@@ -1,0 +1,98 @@
+{
+	"systeminfo": "WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "small",
+		"multilingual": false,
+		"vocab": 51864,
+		"audio": {
+			"ctx": 1500,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"text": {
+			"ctx": 448,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"mels": 80,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/home/sijo/.cache/hyperframes/whisper/models/ggml-small.en.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:02,200"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 2200
+			},
+			"text": " Welcome to the future of construction."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,200",
+				"to": "00:00:04,360"
+			},
+			"offsets": {
+				"from": 2200,
+				"to": 4360
+			},
+			"text": " Move beyond simple record-keeping."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,360",
+				"to": "00:00:07,120"
+			},
+			"offsets": {
+				"from": 4360,
+				"to": 7120
+			},
+			"text": " Addict delays up to 45 days ahead."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,120",
+				"to": "00:00:10,480"
+			},
+			"offsets": {
+				"from": 7120,
+				"to": 10480
+			},
+			"text": " Connect BIM, planning, scheduling, procurement,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:10,480",
+				"to": "00:00:11,940"
+			},
+			"offsets": {
+				"from": 10480,
+				"to": 11940
+			},
+			"text": " and cost in one platform."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:11,940",
+				"to": "00:00:15,740"
+			},
+			"offsets": {
+				"from": 11940,
+				"to": 15740
+			},
+			"text": " Safeguard your data with local servers in multiple regions."
+		}
+	]
+}

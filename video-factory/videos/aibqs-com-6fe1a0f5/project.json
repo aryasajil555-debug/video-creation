@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "aibqs-com-6fe1a0f5",
+  "name": "aibqs.com",
+  "brief": {
+    "url": "https://aibqs.com/",
+    "prompt": "product demo video",
+    "audience": "",
+    "tone": "Clear and professional",
+    "durationSeconds": 30,
+    "formats": [
+      "landscape"
+    ]
+  },
+  "status": "complete",
+  "activeStage": "export",
+  "createdAt": "2026-12-14T10:09:44.625Z",
+  "updatedAt": "2026-12-14T10:12:43.945Z",
+  "stages": {
+    "brief": {
+      "status": "complete",
+      "message": "Brief saved locally.",
+      "updatedAt": "2026-12-14T10:09:44.625Z"
+    },
+    "capture": {
+      "status": "complete",
+      "message": "Website capture completed.",
+      "updatedAt": "2026-12-14T10:10:07.905Z",
+      "path": "aibqs-com-6fe1a0f5/capture"
+    },
+    "source_review": {
+      "status": "complete",
+      "message": "You reviewed the captured page text.",
+      "updatedAt": "2026-12-14T10:11:02.383Z"
+    },
+    "storyboard": {
+      "status": "complete",
+      "message": "Revision 1 approved.",
+      "updatedAt": "2026-12-14T10:11:44.309Z"
+    },
+    "approval": {
+      "status": "complete",
+      "message": "Revision 1 approved.",
+      "updatedAt": "2026-12-14T10:11:44.309Z"
+    },
+    "media": {
+      "status": "complete",
+      "message": "Narration, timed captions, and an original ambient bed are ready. Scene timing was aligned to narration; final runtime is 12.47 seconds.",
+      "updatedAt": "2026-12-14T10:12:02.767Z",
+      "narration": "audio/narration.wav",
+      "srt": "audio/captions.srt",
+      "vtt": "audio/captions.vtt",
+      "music": "audio/music-bed.wav",
+      "timeline": "audio/timeline.json",
+      "originalDurationSeconds": 30,
+      "alignedDurationSeconds": 12.466666666666667,
+      "adjustedScenes": [
+        "scene-01",
+        "scene-02",
+        "scene-03"
+      ]
+    },
+    "footage": {
+      "status": "skipped",
+      "message": "No AI-generated video scenes were selected; the approved graphics and source images will be used.",
+      "updatedAt": "2026-12-14T10:12:02.767Z"
+    },
+    "render": {
+      "status": "complete",
+      "message": "Rendered 1 video format.",
+      "updatedAt": "2026-12-14T10:12:43.945Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/aibqs-com-6fe1a0f5-landscape.mp4",
+          "sizeBytes": 1646922,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 12.5,
+          "hasAudio": true
+        }
+      ]
+    },
+    "quality": {
+      "status": "complete",
+      "message": "Output files exist and pass duration, dimensions, and audio-stream checks.",
+      "updatedAt": "2026-12-14T10:12:43.945Z"
+    },
+    "export": {
+      "status": "complete",
+      "message": "Preview and download your generated video files.",
+      "updatedAt": "2026-12-14T10:12:43.945Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/aibqs-com-6fe1a0f5-landscape.mp4",
+          "sizeBytes": 1646922,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 12.5,
+          "hasAudio": true
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/aibqs-com-6fe1a0f5-landscape.mp4",
+      "sizeBytes": 1646922,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 12.5,
+      "hasAudio": true
+    }
+  ],
+  "storyboardRevision": 1,
+  "approvedRevision": 1,
+  "approvedGeneratedSceneIds": [],
+  "approvedGeneratedRevision": null,
+  "selectedAssetIds": [
+    "img-3488745af0029f04",
+    "img-0015dc7ab7ca3e3c",
+    "img-14d871a0f0626d69",
+    "img-5a4332ef651b50d9",
+    "img-42c5ce201a743bbd",
+    "img-9d1200eceb6e2de0"
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "revision": 3,
+  "createdAt": "2026-12-11T08:52:53.616Z",
+  "totalDurationSeconds": 30,
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "Intro: The New Era of Construction",
+      "startSeconds": 0,
+      "durationSeconds": 5,
+      "onScreen": "Space AI: One AI Platform. Every Construction Decision",
+      "visual": "Kinetic typography animates the headline 'Space AI' over a dark background, transitioning to an inspired graphic showing abstract nodes connecting to form a unified network structure.",
+      "narration": "Construction intelligence is evolving. Space AI unifies BIM, planning, scheduling, procurement, and cost into one intelligent platform designed for modern delivery.",
+      "visualMode": "kinetic-type",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-08cc3e9be222fa",
+        "fact-c15428ec0b80ef"
+      ]
+    },
+    {
+      "id": "scene-02",
+      "title": "System of Intelligence",
+      "startSeconds": 5,
+      "durationSeconds": 6,
+      "onScreen": "From Fragmented Systems to Intelligent Core",
+      "visual": "Inspired graphic illustrates a split screen: on the left, disconnected boxes labeled 'Legacy Data' fade away; on the right, a glowing central core synthesizes data streams into actionable insights.",
+      "narration": "Move beyond workflow-first systems that merely store records. Space AI treats intelligence as the operating layer, synthesizing project context to drive breakthroughs and automate complexity.",
+      "visualMode": "inspired-graphic",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "split-left",
+      "transition": "push-left",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-a3b2c9b83ebb22",
+        "fact-dc83a5a8806e9d"
+      ]
+    },
+    {
+      "id": "scene-03",
+      "title": "Predictive Capabilities",
+      "startSeconds": 11,
+      "durationSeconds": 7,
+      "onScreen": "Predict Delays. Optimize Resources.",
+      "visual": "Use the approved AI dashboard image full bleed with a slow pan and subtle, clearly illustrative highlight rings. Do not invent or label interface controls.",
+      "narration": "Analyze trends and historical data for actionable recommendations. Predict delays up to 45 days ahead and optimize resource allocation to ensure projects stay on schedule.",
+      "visualMode": "source-image",
+      "assetIds": [
+        "img-35801ae0593e2835"
+      ],
+      "motionPreset": "draw-on",
+      "layoutPreset": "full-bleed",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-adfbc04eaba0bf",
+        "fact-5bc6166b449213"
+      ]
+    },
+    {
+      "id": "scene-04",
+      "title": "Unified Data Control",
+      "startSeconds": 18,
+      "durationSeconds": 7,
+      "onScreen": "Data Residency. Regional Control.",
+      "visual": "Inspired graphic maps out server locations across Saudi Arabia, UAE, US, Singapore, and India with secure data icons pulsing in each region.",
+      "narration": "Take control of your data with enterprise on-premise deployment. Project data is locally hosted in secure regional data centers across the globe, ensuring confidentiality and round-the-clock support.",
+      "visualMode": "inspired-graphic",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "centered",
+      "transition": "push-right",
+      "graphicType": "workflow",
+      "evidenceIds": [
+        "fact-fa7b15d4659cbc",
+        "fact-40d3ec1b630b8d"
+      ]
+    },
+    {
+      "id": "scene-05",
+      "title": "Conclusion & CTA",
+      "startSeconds": 25,
+      "durationSeconds": 5,
+      "onScreen": "Think Construction. Think Space AI.",
+      "visual": "Use the approved Space AI ecosystem image with a slow cinematic push toward its existing brand graphic. Add no new interface elements or text.",
+      "narration": "Space AI brings construction project information together. The free-tier demo lets teams begin with project mapping, documents, and connected data without a heavy setup.",
+      "visualMode": "source-image",
+      "assetIds": [
+        "img-7fa7252e660a5dcd"
+      ],
+      "motionPreset": "pan-left",
+      "layoutPreset": "full-bleed",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-217a41b24eda7e",
+        "fact-fc8f323ee5b864"
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-11T08:54:51.091Z"
+}

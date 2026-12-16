@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "createdAt": "2026-12-14T11:39:13.072Z",
+  "totalDurationSeconds": 30,
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "Field Capture",
+      "startSeconds": 0,
+      "durationSeconds": 8,
+      "onScreen": "Space BQS: Survey on Deck",
+      "visual": "Subject: A marine surveyor in safety gear holding a phone on a working ship deck. Action: checks a tank sounding instrument, then records the reading on the phone. Background: real vessel deck with railings and tank infrastructure; no visible vessel name or fabricated markings. Movement: the surveyor shifts between instrument and phone; natural clothing movement in a light sea breeze. Camera: steady shoulder-height documentary follow shot, medium-wide so the person and deck are clear. Lighting/style: natural daylight, realistic observational commercial footage.",
+      "narration": "On deck, surveyors use Space BQS to capture tank readings even when offline. Choose or scan a vessel, then record soundings locally without retyping data.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-fd316385e28cca",
+        "fact-8aea80f62a869b",
+        "fact-48fd80a4aafa52"
+      ]
+    },
+    {
+      "id": "scene-02",
+      "title": "Calculation Review",
+      "startSeconds": 8,
+      "durationSeconds": 10,
+      "onScreen": "Review Calculations & Sync",
+      "visual": "Subject: The exact approved Space BQS calculation-breakdown screen shown on a mobile phone. Action: A surveyor’s thumb taps the existing Calculation Breakdown tab and scrolls the existing tank-level details; preserve the reference layout and all displayed text/values, adding no new numbers. Background: phone held in a real shipboard work area, softly blurred deck. Movement: one natural thumb tap and a short scroll, screen content remains stable. Camera: slow close push-in on the screen with a slight handheld drift. Lighting/style: realistic natural reflections, documentary product photography; preserve the supplied screen as the image-to-video reference.",
+      "narration": "Calculate locally before submission. Review the working details and sync records when connectivity returns. The app supports offline field work for uninterrupted recording.",
+      "visualMode": "generated-video",
+      "assetIds": [
+        "img-14d871a0f0626d69"
+      ],
+      "motionPreset": "pan-right",
+      "layoutPreset": "split-left",
+      "transition": "push-left",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-080f924b243682",
+        "fact-3c45e2e30938c3",
+        "fact-3afe918423a7b7"
+      ]
+    },
+    {
+      "id": "scene-03",
+      "title": "Office Review",
+      "startSeconds": 18,
+      "durationSeconds": 8,
+      "onScreen": "Supervisor Reviews Records",
+      "visual": "Subject: A marine survey supervisor seated at a desk. Action: reviews a finalized survey report displayed on a monitor, switching attention between the report and a paper sounding record. Background: practical shore-side marine office with daylight through a window; no company or vessel logos. Movement: small head turn and one mouse movement while reviewing the report. Camera: restrained slow lateral move from the person toward the monitor, keeping the person and report visible without legible invented details. Lighting/style: soft natural office light, realistic documentary-commercial footage.",
+      "narration": "In the office, supervisors review calculations and manage vessel master data. Clients receive issued PDF and Excel outputs without needing a platform login.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-530e5dfa124294",
+        "fact-79518dc59d1eeb",
+        "fact-469c6aa34819b4"
+      ]
+    },
+    {
+      "id": "scene-04",
+      "title": "Call to Action",
+      "startSeconds": 26,
+      "durationSeconds": 4,
+      "onScreen": "Request a Demo at aibqs.com",
+      "visual": "Subject: Clear closing title “Request a demo at aibqs.com”. Action: the exact wording fades in and holds for readability. Background: clean solid deep-navy field, no abstract shapes or particles. Movement: simple text fade only. Camera: locked-off. Lighting/style: crisp, restrained corporate typography.",
+      "narration": "Keep the reading, calculation, review, and client proof in one connected workflow. Request a demo at aibqs.com.",
+      "visualMode": "kinetic-type",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "editorial",
+      "transition": "push-right",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-f92a5512910349",
+        "fact-ae3161848dd547"
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-14T11:41:14.653Z"
+}

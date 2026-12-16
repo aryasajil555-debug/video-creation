@@ -1,0 +1,98 @@
+{
+  "scenes": [
+    {
+      "title": "Intro: The Problem",
+      "durationSeconds": 5,
+      "onScreen": "Mistakes happen between reading and record.",
+      "visual": "Kinetic graphic of a notebook transforming into a spreadsheet with red error lines appearing, then fading into a clean digital interface.",
+      "narration": "Every copy from notebook to spreadsheet is another chance for a slip. The mistakes rarely happen at the tank. They happen between the reading and the record.",
+      "visualMode": "kinetic-type",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "workflow",
+      "evidenceIds": [
+        "fact-698ce28b8c904b",
+        "fact-84f8cd21e59415"
+      ]
+    },
+    {
+      "title": "Solution: Space BQS",
+      "durationSeconds": 7,
+      "onScreen": "Capture once. Trust the final.",
+      "visual": "Inspired graphic showing a smartphone scanning a QR code on a ship's hull, transitioning smoothly to a clean app interface displaying tank telemetry data.",
+      "narration": "Meet Space BQS. Capture tank readings offline on iPhone or Android. Keep the first reading and skip the retyping. One versioned calculation engine ensures one finalised record to return to.",
+      "visualMode": "inspired-graphic",
+      "assetIds": [
+        "img-9d1200eceb6e2de0"
+      ],
+      "motionPreset": "pan-right",
+      "layoutPreset": "split-left",
+      "transition": "cut",
+      "graphicType": "workflow",
+      "evidenceIds": [
+        "fact-0a32ab35c55c95",
+        "fact-5ccb2c2b8edb13",
+        "fact-1b58e1490b99f2",
+        "fact-18d9f6cf89ae97"
+      ]
+    },
+    {
+      "title": "Workflow: On Deck",
+      "durationSeconds": 8,
+      "onScreen": "From Deck to Desk. See It in Action.",
+      "visual": "Source image of the Space BQS app screen showing vessel selection and survey type choices like Bunker Delivery or ROB, with a subtle zoom-in effect.",
+      "narration": "Follow the survey workflow through real Space BQS app screens. Choose the vessel or scan its QR code, then select Bunker Delivery, ROB, or Debunkering to start. Capture offline on deck and review in the office.",
+      "visualMode": "source-image",
+      "assetIds": [
+        "img-3488745af0029f04"
+      ],
+      "motionPreset": "pan-right",
+      "layoutPreset": "split-left",
+      "transition": "cut",
+      "graphicType": "workflow",
+      "evidenceIds": [
+        "fact-12682e2747f2cb",
+        "fact-39403bf66af7d9",
+        "fact-eaae48ce940813"
+      ]
+    },
+    {
+      "title": "Workflow: Office Review",
+      "durationSeconds": 7,
+      "onScreen": "Review Your Environment.",
+      "visual": "Inspired graphic illustrating a supervisor in an office reviewing a completed survey report with net mass and volume correction factor visible on a tablet.",
+      "narration": "Review deck submissions in the office workflow. Find completed surveys with net mass, correction factor, and observed volume together. Prepare PDF and Excel report outputs for your clients.",
+      "visualMode": "inspired-graphic",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "split-right",
+      "transition": "cut",
+      "graphicType": "workflow",
+      "evidenceIds": [
+        "fact-209776c586914d",
+        "fact-866d8df22e7c64",
+        "fact-ad896cc09a6b6b"
+      ]
+    },
+    {
+      "title": "Call to Action",
+      "durationSeconds": 3,
+      "onScreen": "AIBQS. Secure Your Data.",
+      "visual": "Kinetic graphic of a shield icon forming over the AIBQS logo, with text 'Hosting, support & security' appearing below.",
+      "narration": "Secure your data with local hosting and 24/7 support. Visit AIBQS today.",
+      "visualMode": "kinetic-type",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "workflow",
+      "evidenceIds": [
+        "fact-05d10d3cbdc2a7",
+        "fact-a1f3a0c88ea5be"
+      ]
+    }
+  ],
+  "factualityNotes": []
+}

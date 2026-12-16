@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:02,200
+ Welcome to the future of construction.
+
+2
+00:00:02,200 --> 00:00:04,360
+ Move beyond simple record-keeping.
+
+3
+00:00:04,360 --> 00:00:07,120
+ Addict delays up to 45 days ahead.
+
+4
+00:00:07,120 --> 00:00:10,480
+ Connect BIM, planning, scheduling, procurement,
+
+5
+00:00:10,480 --> 00:00:11,940
+ and cost in one platform.
+
+6
+00:00:11,940 --> 00:00:15,740
+ Safeguard your data with local servers in multiple regions.
+

@@ -1,0 +1,16 @@
+{
+  "revision": 1,
+  "generatedAt": "2026-12-14T12:29:02.653Z",
+  "audio": "Local Kokoro narration, Whisper captions, and original synthesized ambient bed.",
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/spacelean-ai-a4317a4e-landscape.mp4",
+      "sizeBytes": 5690708,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 17.6,
+      "hasAudio": true
+    }
+  ]
+}

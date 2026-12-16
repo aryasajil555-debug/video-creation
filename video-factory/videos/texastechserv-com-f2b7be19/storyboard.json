@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "createdAt": "2026-12-15T06:47:43.445Z",
+  "totalDurationSeconds": 30,
+  "creativeStrategy": {
+    "companySummary": "Texas Technical Services Co. (TTS) is an ISO 9001:2015 certified company established in 2008, specializing in flow measurement, inspection, testing, and industrial automation for oil and gas, power plants, and manufacturing sectors.",
+    "offerings": [
+      "Flow measurement solutions (liquid, gas, water custody transfer)",
+      "Industrial automation (PLC programming, SCADA integration, HMI development)",
+      "Inspection and testing services (NDT, functional testing, certification)"
+    ],
+    "problemsSolved": [
+      "Optimizing industrial processes for efficiency",
+      "Reducing downtime through better control",
+      "Ensuring compliance with industry standards (API, AGA, ISO)",
+      "Maintaining asset integrity and safety"
+    ],
+    "targetAudience": "Not specified",
+    "valueProposition": "Comprehensive end-to-end metering and automation solutions ensuring accurate measurement, increased efficiency, and regulatory compliance.",
+    "mainMessage": "From Energy Production to Industrial Excellence: Reliable technology for the Texas energy industry.",
+    "selectedTopics": [
+      "Texas Oil Fields & Landscape",
+      "Industrial Infrastructure (Pipelines, Plants)",
+      "Automation Technology (Control Rooms, Engineers)",
+      "Integrated Network Scale",
+      "Company Branding"
+    ],
+    "storyline": "Open with cinematic Texas oil fields at sunset. Transition to industrial infrastructure and processing facilities. Show technology in action with control rooms and engineers monitoring systems. Reveal the scale of the connected energy network. End with company branding and tagline.",
+    "callToAction": "Visit texastechserv.com for innovative industrial solutions.",
+    "evidenceIds": [
+      "fact-5a8d206fbbb561",
+      "fact-a186027cea450a",
+      "fact-e35e0b097f8278",
+      "fact-9ec7e2876c8668",
+      "fact-fca216cb2aa1c1",
+      "fact-49b63ef18f167c"
+    ]
+  },
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "Texas Oil Fields",
+      "startSeconds": 0,
+      "durationSeconds": 6,
+      "onScreen": "TEXAS OIL FIELDS",
+      "visual": "Subject: Aerial drone shot of Texas oil fields. Subject appearance: Vast landscape with pumpjacks moving slowly, oil wells, and industrial facilities under a warm golden sunset sky. Action: Camera smoothly travels forward over the horizon. Environment: Open Texas plains with scattered infrastructure. Background: Distant hills and atmospheric haze. Camera angle: High aerial wide shot. Camera movement: Slow forward dolly. Lighting: Warm golden hour sunlight casting long shadows. Visual style: Cinematic photorealistic 4K. Motion progression: Frame 1-2 establishes the horizon; Frame 3-5 glides over pumpjacks; Frame 6 reveals more distant facilities.",
+      "narration": "Welcome to Texas, where energy production meets industrial excellence.",
+      "visualMode": "generated-video",
+      "generationStrategy": "auto",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-5a8d206fbbb561"
+      ]
+    },
+    {
+      "id": "scene-02",
+      "title": "Energy Infrastructure",
+      "startSeconds": 6,
+      "durationSeconds": 8,
+      "onScreen": "INDUSTRIAL EXCELLENCE",
+      "visual": "Subject: Industrial processing plants and pipelines. Subject appearance: Large storage tanks, illuminated refinery structures, and long pipelines stretching across the landscape. Action: Camera pans right to reveal connected facilities. Environment: Industrial zone with earthy tones and metallic surfaces. Background: Sunset sky reflecting off metal surfaces. Camera angle: Medium aerial tilt-down. Camera movement: Smooth pan right. Lighting: Warm ambient light with artificial facility glows. Visual style: Realistic industrial photography. Motion progression: Frame 1-3 shows storage tanks; Frame 4-6 follows pipeline lines; Frame 7-8 reveals processing plant details.",
+      "narration": "From custody transfer to complex processing, we deliver comprehensive solutions.",
+      "visualMode": "generated-video",
+      "generationStrategy": "auto",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "split-left",
+      "transition": "push-left",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-a186027cea450a"
+      ]
+    },
+    {
+      "id": "scene-03",
+      "title": "Technology and Automation",
+      "startSeconds": 14,
+      "durationSeconds": 9,
+      "onScreen": "SMART AUTOMATION",
+      "visual": "Subject: Engineers monitoring equipment in a control room. Subject appearance: Highly trained engineers at modern control panels with digital screens showing flow data. Action: An engineer points to a screen while subtle glowing blue lines connect to nearby machinery visuals. Environment: Modern industrial control room with dark blue and golden lighting accents. Background: Digital displays and technical instrumentation. Camera angle: Medium close-up over shoulder. Camera movement: Slow push-in. Lighting: Cool digital glow mixed with warm ambient light. Visual style: Clean, realistic tech interface. Motion progression: Frame 1-3 shows engineer interaction; Frame 4-6 highlights screen data; Frame 7-9 connects to machinery visuals via subtle lines.",
+      "narration": "Our experts optimize your processes with advanced automation and control systems.",
+      "visualMode": "generated-video",
+      "generationStrategy": "auto",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-e35e0b097f8278",
+        "fact-49b63ef18f167c"
+      ]
+    },
+    {
+      "id": "scene-04",
+      "title": "Texas Energy Network",
+      "startSeconds": 23,
+      "durationSeconds": 5,
+      "onScreen": "CONNECTED NETWORK",
+      "visual": "Subject: Wide aerial view of integrated energy facility. Subject appearance: Large industrial complex with illuminated pipelines and processing plants. Action: Camera slowly pulls back to reveal the full scale of the network. Environment: Sunset landscape surrounding the facility. Background: Horizon fading into twilight. Camera angle: High wide shot. Camera movement: Slow pull-back (dolly out). Lighting: Warm sunset transitioning to dusk. Visual style: Cinematic epic scale. Motion progression: Frame 1-2 shows facility detail; Frame 3-5 expands view to show network connections.",
+      "narration": "An integrated network ensuring reliability from production to delivery.",
+      "visualMode": "generated-video",
+      "generationStrategy": "auto",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "editorial",
+      "transition": "push-right",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-fca216cb2aa1c1"
+      ]
+    },
+    {
+      "id": "scene-05",
+      "title": "Company & Services",
+      "startSeconds": 28,
+      "durationSeconds": 2,
+      "onScreen": "Texas Technical Services Co.",
+      "visual": "Kinetic typography only. Reveal the verified company name “Texas Technical Services Co.”, then show the three reviewed service areas: “Flow Measurement”, “Inspection & Testing”, and “Industrial Automation”. Use a clean, high-contrast navy-and-white typographic layout with a restrained golden accent, smooth letter-by-letter or line-by-line reveals, and no fabricated logo, phone number, slogan, statistics, button, interface, abstract geometry, or particles.",
+      "narration": "Texas Technical Services Co. Visit us today.",
+      "visualMode": "kinetic-type",
+      "generationStrategy": "text-to-video",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-8fff76c0665f29",
+        "fact-5a8d206fbbb561"
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-15T07:09:50.635Z"
+}

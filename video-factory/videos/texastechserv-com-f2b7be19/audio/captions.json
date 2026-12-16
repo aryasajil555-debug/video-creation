@@ -1,0 +1,87 @@
+{
+	"systeminfo": "WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "small",
+		"multilingual": false,
+		"vocab": 51864,
+		"audio": {
+			"ctx": 1500,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"text": {
+			"ctx": 448,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"mels": 80,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/home/sijo/.cache/hyperframes/whisper/models/ggml-small.en.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:01,000"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 1000
+			},
+			"text": " >> Welcome to Texas."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,000",
+				"to": "00:00:07,320"
+			},
+			"offsets": {
+				"from": 1000,
+				"to": 7320
+			},
+			"text": " From custody transfer to complex processing, experts optimize your processes with advanced"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,320",
+				"to": "00:00:09,840"
+			},
+			"offsets": {
+				"from": 7320,
+				"to": 9840
+			},
+			"text": " automation and control systems."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:09,840",
+				"to": "00:00:14,080"
+			},
+			"offsets": {
+				"from": 9840,
+				"to": 14080
+			},
+			"text": " Integrated network ensuring reliability from production."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:14,080",
+				"to": "00:00:15,680"
+			},
+			"offsets": {
+				"from": 14080,
+				"to": 15680
+			},
+			"text": " Texas Technical Services Co."
+		}
+	]
+}

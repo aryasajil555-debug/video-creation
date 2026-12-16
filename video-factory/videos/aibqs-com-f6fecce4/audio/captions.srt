@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:04,240
+ Every copy from notebook to spreadsheet is another chance for a slip.
+
+2
+00:00:04,240 --> 00:00:05,560
+ Meet Space BQS.
+
+3
+00:00:05,560 --> 00:00:09,560
+ Follow the survey workflow through real Space BQS app screens.
+
+4
+00:00:09,560 --> 00:00:12,240
+ View DEX submissions in the office workflow.
+
+5
+00:00:12,240 --> 00:00:15,280
+ Secure your data with local hosting and 24/7 support.
+

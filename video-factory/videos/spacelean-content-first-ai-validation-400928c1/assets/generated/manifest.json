@@ -1,0 +1,182 @@
+{
+  "revision": 2,
+  "generatedAt": "2026-12-14T13:15:11.880Z",
+  "videoModel": "Wan 2.2 TI2V 5B",
+  "imageModel": null,
+  "clips": [
+    {
+      "sceneId": "scene-01",
+      "revision": 2,
+      "path": "assets/generated/scene-01-r2-c497a2ad.mp4",
+      "width": 832,
+      "height": 480,
+      "durationSeconds": 5.04,
+      "frameCount": 121,
+      "fps": 24.00793650793651,
+      "playbackRate": 0.84028,
+      "seed": 640261689,
+      "sizeBytes": 823389,
+      "sourceAssetId": null,
+      "sourceUrl": null,
+      "keyframePath": null,
+      "keyframePromptId": null,
+      "generationStrategy": "text-to-video",
+      "prompt": "Photorealistic live-action, one continuous shot; no cuts, added titles, captions, logos, or overlays.\nmain visual subject: A construction project manager reviewing printed work schedules at a site-office table\nsubject appearance: Adult professional in ordinary site-appropriate workwear and a hard hat set aside \nphysical action: The manager compares several paper sheets, marks a task with a pencil, pauses, and turns to another page\nenvironment: A real construction-site office with a window onto active work\nbackground and environment: Softly focused site activity and neatly stacked plans; no readabl\ncamera angle: Eye-level medium shot wi\ncamera movement: Slow, steady push-in acr\nlighting and visual style: Soft natural daylight\nvisual style: Photorealistic documenta\nhuman or object movement: A continuous, physically\nmotion progression: Hands sort and mark plan\nReviewed source context: Website: Project planning has traditionally relied on manual tools like Excel spreadsheets and Kanba\nDerive the scene from the reviewed business information; do not imitate a specific person's identity.\nExclude abstract geometry, glowing particles, unrelated futuristic imagery, and decorative shapes.",
+      "mode": "text-to-video",
+      "comfyPromptId": "ec98bc6f-9055-4f74-bb60-295eba8b48ac",
+      "visualRelevance": {
+        "status": "evaluated",
+        "relevant": true,
+        "score": 0.95,
+        "observedSubject": "A construction project manager reviewing printed work schedules at a site-office table; A construction project manager reviewing printed work schedules at a site-office table.",
+        "reason": "4/4 sampled frames matched; Frame 1: match (0.95) — The frame clearly shows an adult professional in site-appropriate workwear (green jacket) with a yellow hard hat set aside on the table, comparing and marking paper plans. The setting is a real construction-site office with a window onto active work, matching the requested environment and background. Frame 2: match (0.95) — The frame clearly shows an adult professional in site-appropriate attire (green shirt) with a yellow hard hat set aside on the table, comparing and marking paper plans with a pen. The setting is a real construction-site office with a window onto active work, matching the requested environment and background. Frame 3: match (0.95) — The frame clearly shows an adult professional in ordinary site-appropriate workwear with a hard hat set aside nearby, comparing paper sheets and marking tasks with a pencil. The environment is a real construction-site office with a window onto active work, matching the requested visual direction. Frame 4: match (0.95) — The frame clearly shows an adult professional in ordinary site-appropriate workwear with a hard hat set aside nearby, comparing paper sheets and marking tasks with a pencil. The environment is a real construction-site office with a window onto active work, softly focused site activity and neatly stacked plans are visible, no readable writing or logos appear, the camera angle is eye-level medium shot with plans in the foreground, lighting is soft natural daylight, visual style is photorealistic documentary-commercial footage, human/object movement shows hands s",
+        "frameChecks": [
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "A construction project manager reviewing printed work schedules at a site-office table"
+          },
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "A construction project manager reviewing printed work schedules at a site-office table"
+          },
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "A construction project manager reviewing printed work schedules at a site-office table."
+          },
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "A construction project manager reviewing printed work schedules at a site-office table"
+          }
+        ],
+        "motionCheck": {
+          "status": "passed",
+          "present": true,
+          "meanLumaDelta": 4.491,
+          "peakLumaDelta": 10.144,
+          "samples": 120,
+          "reason": "Frame-to-frame pixel differences confirm temporal motion."
+        }
+      }
+    },
+    {
+      "sceneId": "scene-03",
+      "revision": 2,
+      "path": "assets/generated/scene-03-r2-2e5b1d0a.mp4",
+      "width": 832,
+      "height": 480,
+      "durationSeconds": 3.04,
+      "frameCount": 73,
+      "fps": 24.013157894736842,
+      "playbackRate": 0.99185,
+      "seed": 1708206107,
+      "sizeBytes": 625583,
+      "sourceAssetId": null,
+      "sourceUrl": null,
+      "keyframePath": null,
+      "keyframePromptId": null,
+      "generationStrategy": "text-to-video",
+      "prompt": "Photorealistic live-action, one continuous shot; no cuts, added titles, captions, logos, or overlays.\nmain visual subject: A construction superintendent and a colleague reviewing a large printed project plan together\nsubject appearance: Two distinct adult professionals in practical, unbranded workwear; hard hats worn \nphysical action: They compare the paper plan with the visible construction progress, po\nenvironment: A real jobsite perimeter\nbackground and environment: Concrete, structural fra\ncamera angle: Over-the-shoulder medium\ncamera movement: Smooth lateral tracking \nlighting and visual style: Diffuse natural daylight\nvisual style: Photorealistic documenta\nhuman or object movement: A continuous, physically\nmotion progression: The pair walk a few step\nReviewed source context: Website: Intelligent platforms introduce a new approach — automatically breaking down complex work, \nDerive the scene from the reviewed business information; do not imitate a specific person's identity.\nCorrection: keep the named subject recognizable and visibly performing the requested action throughout.\nExclude abstract geometry, glowing particles, unrelated futuristic imagery, and decorative shapes.",
+      "mode": "text-to-video",
+      "comfyPromptId": "a71b21ed-732a-4339-ab23-78e7fcf4d2df",
+      "visualRelevance": {
+        "status": "evaluated",
+        "relevant": true,
+        "score": 0.95,
+        "observedSubject": "Two construction professionals (one in yellow hard hat, one in white) reviewing a large printed plan on-site.; A construction superintendent (left) and a colleague (right) reviewing a large printed project plan together.; A construction superintendent (wearing a yellow hard hat) and a colleague reviewing a large printed project plan together.",
+        "reason": "4/4 sampled frames matched; Frame 1: match (0.95) — The frame clearly shows the requested subject: two distinct adult professionals in practical workwear with hard hats, examining a large printed project plan together at a real jobsite perimeter. The camera angle is over-the-shoulder medium-wide, revealing both people and the site background (concrete/structural framing). Lighting is diffuse natural daylight, consistent with photorealistic documentary-commercial footage. No legible documents beyond the plan itself, no logos or overlays, and no abstract geometry or unrelated imagery are present. Frame 2: match (0.95) — The frame clearly shows two professionals at a jobsite holding and examining a large blueprint against a concrete structure, matching the requested subject and environment. Hard hats are worn only in the active site area as specified. Frame 3: match (0.95) — The frame clearly shows two professionals at a jobsite examining a large blueprint against a concrete structure, matching the requested subject and environment. The over-the-shoulder angle, diffuse daylight, and photorealistic style align with the prompt. Minor deviations: only one hard hat is visible (acceptable per 'hard hats worn only in active site area'), and the camera appears static rather than laterally tracking; however, these do not negate that this frame itself clearly shows the requested subject performing the core action. Frame 4: match (0.95) — The frame clearly shows two professionals at a jobsite examining a large blueprint against a concrete structure, matching the requested subject and en",
+        "frameChecks": [
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "Two construction professionals (one in yellow hard hat, one in white) reviewing a large printed plan on-site."
+          },
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "A construction superintendent (left) and a colleague (right) reviewing a large printed project plan together."
+          },
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "A construction superintendent (wearing a yellow hard hat) and a colleague reviewing a large printed project plan together."
+          },
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "A construction superintendent (wearing a yellow hard hat) and a colleague reviewing a large printed project plan together."
+          }
+        ],
+        "motionCheck": {
+          "status": "passed",
+          "present": true,
+          "meanLumaDelta": 5.176,
+          "peakLumaDelta": 11.165,
+          "samples": 72,
+          "reason": "Frame-to-frame pixel differences confirm temporal motion."
+        }
+      }
+    },
+    {
+      "sceneId": "scene-04",
+      "revision": 2,
+      "path": "assets/generated/scene-04-r2-216cc9bb.mp4",
+      "width": 832,
+      "height": 480,
+      "durationSeconds": 4.373,
+      "frameCount": 105,
+      "fps": 24.010976446375487,
+      "playbackRate": 0.98684,
+      "seed": 2030246895,
+      "sizeBytes": 1356875,
+      "sourceAssetId": null,
+      "sourceUrl": null,
+      "keyframePath": null,
+      "keyframePromptId": null,
+      "generationStrategy": "text-to-video",
+      "prompt": "Photorealistic live-action, one continuous shot; no cuts, added titles, captions, logos, or overlays.\nmain visual subject: Two construction team members walking together on a safe site path while reviewing a folded paper pl\nsubject appearance: Adult coworkers in practical, unbranded site-appropriate clothing and visible safe\nphysical action: They walk, exchange a brief comment, and point to a physical project area\nenvironment: An active but controlled construction site walkway\nbackground and environment: Scaffolding and unfinished structure at a safe distance, a few workers i\ncamera angle: Eye-level medium two-shot\ncamera movement: Smooth side-by-side tracking shot, maintaining natural\nlighting and visual style: Natural daylight with sof\nvisual style: Photorealistic documenta\nhuman or object movement: A continuous, physically\nmotion progression: Steady walking, a natura\nReviewed source context: Website: Stay in sync with your team through live updates, comments, and activity feeds.\nDerive the scene from the reviewed business information; do not imitate a specific person's identity.\nExclude abstract geometry, glowing particles, unrelated futuristic imagery, and decorative shapes.",
+      "mode": "text-to-video",
+      "comfyPromptId": "bd47ba25-7138-41cc-b725-ddae791e6a44",
+      "visualRelevance": {
+        "status": "evaluated",
+        "relevant": true,
+        "score": 0.962,
+        "observedSubject": "Two construction team members walking side-by-side on a site path while reviewing a folded paper plan.; Two construction team members walking together on a safe site path while reviewing a folded paper plan.",
+        "reason": "4/4 sampled frames matched; Frame 1: match (1.00) — The frame clearly shows two adult coworkers in practical, unbranded clothing and visible safety gear (hard hats) walking together on a controlled construction walkway. They are holding and looking at a physical paper plan, consistent with the requested action of reviewing plans while moving. The background includes scaffolding and an unfinished structure at a safe distance, with other workers visible in the distance, matching the environment description. The camera angle is eye-level medium two-shot, capturing both subjects clearly as they walk. Lighting appears to be natural daylight with soft shadows, fitting the photorealistic documentary-commercial style. No text overlays, logos, or fake product screens are present. The motion progression shows steady walking and a natural glance toward the plan, aligning with the described action. Frame 2: match (0.95) — The frame clearly shows two adult coworkers in practical, unbranded clothing and visible safety gear (hard hats) walking together on a controlled walkway. They are holding and looking at a physical paper plan, consistent with the requested action of reviewing a folded paper plan. The environment matches an active but controlled construction site with scaffolding and unfinished structure in the background, plus distant workers. Camera angle is eye-level medium two-shot; lighting is natural daylight with soft shadows. No floating bubbles, text overlays, logos, or fake product screens are present. Motion progression shows steady walking and a natural glance toward the pl",
+        "frameChecks": [
+          {
+            "relevant": true,
+            "score": 1,
+            "observedSubject": "Two construction team members walking side-by-side on a site path while reviewing a folded paper plan."
+          },
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "Two construction team members walking side-by-side on a site path while reviewing a folded paper plan."
+          },
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "Two construction team members walking side-by-side on a site path while reviewing a folded paper plan."
+          },
+          {
+            "relevant": true,
+            "score": 0.95,
+            "observedSubject": "Two construction team members walking together on a safe site path while reviewing a folded paper plan."
+          }
+        ],
+        "motionCheck": {
+          "status": "passed",
+          "present": true,
+          "meanLumaDelta": 12.365,
+          "peakLumaDelta": 28.99,
+          "samples": 104,
+          "reason": "Frame-to-frame pixel differences confirm temporal motion."
+        }
+      }
+    }
+  ]
+}

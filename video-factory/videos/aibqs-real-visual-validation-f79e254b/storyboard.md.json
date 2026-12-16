@@ -1,0 +1,89 @@
+{
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "Field Capture",
+      "startSeconds": 0,
+      "durationSeconds": 8,
+      "onScreen": "Space BQS: Survey on Deck",
+      "visual": "Subject: Marine surveyor holding a mobile device. Action: Recording tank soundings and entering data while standing on the ship's deck. Background: Realistic maritime setting with visible ship structure and natural daylight. Movement: Surveyor shifts slightly to read instruments; handheld device remains steady. Camera: Gentle handheld follow focusing on the screen and subject. Lighting/style: Natural outdoor lighting, documentary-commercial style.",
+      "narration": "On deck, surveyors use Space BQS to capture tank readings even when offline. Choose or scan a vessel, then record soundings locally without retyping data.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-fd316385e28cca",
+        "fact-8aea80f62a869b",
+        "fact-48fd80a4aafa52"
+      ]
+    },
+    {
+      "id": "scene-02",
+      "title": "Calculation Review",
+      "startSeconds": 8,
+      "durationSeconds": 10,
+      "onScreen": "Review Calculations & Sync",
+      "visual": "Subject: Surveyor reviewing calculation breakdown on mobile screen. Action: Tapping to view net mass and volume correction factors. Background: Ship deck with blurred horizon. Movement: Finger swipes across the screen; camera tilts down to show data fields. Camera: Close-up tracking shot of the device screen. Lighting/style: Natural light reflecting off the glass, clear visibility of UI elements.",
+      "narration": "Calculate locally before submission. Review the working details and sync records when connectivity returns. The app supports offline field work for uninterrupted recording.",
+      "visualMode": "generated-video",
+      "assetIds": [
+        "img-14d871a0f0626d69",
+        "img-5a4332ef651b50d9"
+      ],
+      "motionPreset": "pan-right",
+      "layoutPreset": "split-left",
+      "transition": "push-left",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-080f924b243682",
+        "fact-3c45e2e30938c3",
+        "fact-3afe918423a7b7"
+      ]
+    },
+    {
+      "id": "scene-03",
+      "title": "Office Review",
+      "startSeconds": 18,
+      "durationSeconds": 8,
+      "onScreen": "Supervisor Reviews Records",
+      "visual": "Subject: Supervisor at a desk in an office. Action: Viewing finalized PDF certificates and Excel workbooks on a monitor. Background: Clean office workspace with natural window light. Movement: Head turns slightly to read screen content; mouse cursor moves across the document. Camera: Static medium shot of the supervisor and monitor. Lighting/style: Soft indoor lighting, professional documentary style.",
+      "narration": "In the office, supervisors review calculations and manage vessel master data. Clients receive issued PDF and Excel outputs without needing a platform login.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-530e5dfa124294",
+        "fact-79518dc59d1eeb",
+        "fact-469c6aa34819b4"
+      ]
+    },
+    {
+      "id": "scene-04",
+      "title": "Call to Action",
+      "startSeconds": 26,
+      "durationSeconds": 4,
+      "onScreen": "Request a Demo at aibqs.com",
+      "visual": "Subject: Text overlay on a clean background. Action: Simple invitation graphic appears with website URL. Background: Neutral office or maritime-themed backdrop. Movement: Fade-in of text and logo. Camera: Static shot focused on the call-to-action text. Lighting/style: Bright, clear, professional lighting.",
+      "narration": "Keep the reading, calculation, review, and client proof in one connected workflow. Request a demo at aibqs.com.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "editorial",
+      "transition": "push-right",
+      "graphicType": "network",
+      "evidenceIds": [
+        "fact-f92a5512910349",
+        "fact-ae3161848dd547"
+      ]
+    }
+  ],
+  "totalDurationSeconds": 30,
+  "factualityNotes": [],
+  "projectName": "AIBQS · Real Visual Validation"
+}

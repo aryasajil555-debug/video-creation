@@ -1,0 +1,16 @@
+{
+  "revision": 2,
+  "generatedAt": "2026-12-14T12:22:26.507Z",
+  "audio": "Local Kokoro narration, Whisper captions, and original synthesized ambient bed.",
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/aibqs-real-visual-validation-f79e254b-landscape.mp4",
+      "sizeBytes": 5648467,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 15,
+      "hasAudio": true
+    }
+  ]
+}

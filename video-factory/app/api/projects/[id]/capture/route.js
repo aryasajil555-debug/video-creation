@@ -31,6 +31,19 @@ export async function POST(_request, context) {
     project.status = "running";
     project.stages.capture = stageState("running", "Capturing the submitted public website.");
     project.stages.source_review = stageState("waiting", "Review capture results when the site capture finishes.");
+    project.stages.storyboard = stageState("waiting", "Waiting for the refreshed source review.");
+    project.stages.approval = stageState("waiting", "A new storyboard revision must be approved.");
+    project.stages.media = stageState("waiting", "Waiting for the refreshed storyboard approval.");
+    project.stages.footage = stageState("waiting", "Waiting for the refreshed storyboard and narration timeline.");
+    project.stages.render = stageState("waiting", "Waiting for synchronized media.");
+    project.stages.quality = stageState("waiting", "Waiting for rendered output.");
+    project.stages.export = stageState("waiting", "Waiting for quality checks.");
+    project.approvedRevision = null;
+    project.storyboardRevision = 0;
+    project.approvedGeneratedSceneIds = [];
+    project.approvedGeneratedRevision = null;
+    project.selectedAssetIds = [];
+    project.outputs = [];
     await saveProject(project);
     activeCaptures.add(id);
 

@@ -13,6 +13,7 @@ export const stageDefinitions = [
   { id: "storyboard", label: "Storyboard", description: "Draft and edit the scene plan with the local model." },
   { id: "approval", label: "Approval", description: "Approve this exact storyboard revision." },
   { id: "media", label: "Voice & captions", description: "Prepare narration and timed captions." },
+  { id: "footage", label: "AI footage", description: "Generate and review optional ComfyUI video clips." },
   { id: "render", label: "Render", description: "Build the selected video formats." },
   { id: "quality", label: "Quality check", description: "Check output media, captions, and safe areas." },
   { id: "export", label: "Export", description: "Preview and download your deliverables." },
@@ -55,7 +56,11 @@ export async function writeJsonAtomic(filePath, value) {
 
 export async function readProject(id) {
   const directory = projectDirectory(id);
-  return JSON.parse(await readFile(join(directory, "project.json"), "utf8"));
+  const project = JSON.parse(await readFile(join(directory, "project.json"), "utf8"));
+  project.stages ||= {};
+  project.stages.footage ||= stageState("skipped", "AI footage is optional; choose generated-video for a scene to enable it.");
+  project.approvedGeneratedSceneIds ||= [];
+  return project;
 }
 
 export async function saveProject(project) {

@@ -1,0 +1,117 @@
+{
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "Intro: AI Construction Scheduling",
+      "startSeconds": 0,
+      "durationSeconds": 4,
+      "onScreen": "SpaceLean: AI Construction Scheduling",
+      "visual": "Subject: A construction project manager at a desk. Action: Opening a laptop to view the SpaceLean dashboard. Background: Modern office workspace with blueprints on the wall. Movement: The manager slides their hand across the keyboard. Camera: Slow push-in towards the screen showing the interface. Lighting/style: Bright, natural daylight from a window.",
+      "narration": "Transform your workflow with SpaceLean. See how AI construction scheduling and 4D BIM automation help teams deliver projects faster.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-167244bd02f05d"
+      ]
+    },
+    {
+      "id": "scene-02",
+      "title": "Feature: Zero Manual Sequencing",
+      "startSeconds": 4,
+      "durationSeconds": 4,
+      "onScreen": "Zero Manual Sequencing",
+      "visual": "Subject: A digital twin of a building structure. Action: Automated lines connecting different zones and trade dependencies appear automatically. Background: Clean white interface with BIM model elements. Movement: Lines animate sequentially to show auto-mapping. Camera: Static shot focused on the center of the model. Lighting/style: Soft, neutral studio lighting.",
+      "narration": "Upload a model and get a build plan. We don't just animate schedules; we build them by auto-mapping every physical relationship with zero manual task links required.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "split-left",
+      "transition": "push-left",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-367f5979427ad7",
+        "fact-d4ee27647ff8da"
+      ]
+    },
+    {
+      "id": "scene-03",
+      "title": "Feature: Real-Time Collaboration",
+      "startSeconds": 8,
+      "durationSeconds": 5,
+      "onScreen": "Real-Time Team Sync",
+      "visual": "Subject: Two construction professionals on a tablet. Action: One points to a schedule update while the other nods in agreement. Background: A busy construction site with scaffolding visible behind them. Movement: They gesture towards the screen displaying live updates. Camera: Over-the-shoulder shot following their interaction. Lighting/style: Natural outdoor light mixed with screen glow.",
+      "narration": "Stay in sync with your team through live updates, comments, and activity feeds. Experience dynamic, AI-driven construction project management that optimizes crew schedules.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-4e2114a6408a49",
+        "fact-9d7b9661ed6d6c"
+      ]
+    },
+    {
+      "id": "scene-04",
+      "title": "Feature: Risk Prediction",
+      "startSeconds": 13,
+      "durationSeconds": 5,
+      "onScreen": "Risk Prediction & Delays Caught Early",
+      "visual": "Subject: A project manager reviewing a Gantt chart on a large monitor. Action: Red warning indicators highlight potential critical path risks on the timeline. Background: Darkened office environment focusing on the screen glow. Movement: The cursor highlights specific risk zones on the schedule. Camera: Close-up on the monitor showing the data visualization. Lighting/style: Dim ambient light with bright screen illumination.",
+      "narration": "Predict critical path risks and catch delays early. Our AI predicts critical path risks to keep your project on track.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "editorial",
+      "transition": "push-right",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-7739af10dd0138"
+      ]
+    },
+    {
+      "id": "scene-05",
+      "title": "Feature: Crew Optimization",
+      "startSeconds": 18,
+      "durationSeconds": 5,
+      "onScreen": "Crew Conflicts Resolved",
+      "visual": "Subject: A team of construction workers on a job site. Action: They stand around a tablet showing optimized crew assignments. Background: Active construction zone with materials stacked nearby. Movement: Workers point at the device and discuss the plan. Camera: Medium shot capturing the group discussion. Lighting/style: Overcast daylight providing even illumination.",
+      "narration": "Resolve crew conflicts automatically. Optimize your resources and recovery strategies to win more work and keep projects on track.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-right",
+      "layoutPreset": "centered",
+      "transition": "cut",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-95cb10b4fd1912"
+      ]
+    },
+    {
+      "id": "scene-06",
+      "title": "Call to Action: Request a Demo",
+      "startSeconds": 23,
+      "durationSeconds": 7,
+      "onScreen": "Book Your Free Demo Today",
+      "visual": "Subject: A person filling out a digital form on a tablet. Action: Their finger taps the 'Submit' button which triggers a success animation. Background: Clean white interface with the SpaceLean logo visible. Movement: The cursor moves to fill fields and clicks submit. Camera: Top-down view of the tablet screen. Lighting/style: Bright, even lighting for clarity.",
+      "narration": "Fill out the form below and we'll be in touch. Get a personalized walkthrough of SpaceLean's AI-powered task management platform.",
+      "visualMode": "generated-video",
+      "assetIds": [],
+      "motionPreset": "pan-left",
+      "layoutPreset": "full-bleed",
+      "transition": "mask-reveal",
+      "graphicType": "bars",
+      "evidenceIds": [
+        "fact-64abae38971a3d"
+      ]
+    }
+  ],
+  "totalDurationSeconds": 30,
+  "factualityNotes": [],
+  "projectName": "spacelean.ai"
+}

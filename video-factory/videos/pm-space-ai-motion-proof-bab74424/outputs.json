@@ -1,0 +1,16 @@
+{
+  "revision": 3,
+  "generatedAt": "2026-12-11T09:09:25.098Z",
+  "audio": "Local Kokoro narration, Whisper captions, and original synthesized ambient bed.",
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/pm-space-ai-motion-proof-bab74424-landscape.mp4",
+      "sizeBytes": 3409783,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 18.7,
+      "hasAudio": true
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "pmspace-ai-69a7c70a",
+  "name": "pmspace.ai",
+  "brief": {
+    "url": "https://pmspace.ai/",
+    "prompt": "Create a modern promotional video for **PM Space AI**, showcasing AI-powered solutions for the AEC industry with sleek animations, futuristic visuals, and professional transitions.",
+    "audience": "",
+    "tone": "Clear and professional",
+    "durationSeconds": 30,
+    "formats": [
+      "landscape"
+    ]
+  },
+  "status": "complete",
+  "activeStage": "export",
+  "createdAt": "2026-12-09T11:00:30.115Z",
+  "updatedAt": "2026-12-11T08:13:01.359Z",
+  "stages": {
+    "brief": {
+      "status": "complete",
+      "message": "Brief saved locally.",
+      "updatedAt": "2026-12-09T11:00:30.115Z"
+    },
+    "capture": {
+      "status": "complete",
+      "message": "Website content captured from 5 pages.",
+      "updatedAt": "2026-12-09T11:19:31.932Z",
+      "path": "pmspace-ai-69a7c70a/capture"
+    },
+    "source_review": {
+      "status": "complete",
+      "message": "You reviewed the captured page text.",
+      "updatedAt": "2026-12-09T11:22:29.664Z"
+    },
+    "storyboard": {
+      "status": "complete",
+      "message": "Revision 1 approved.",
+      "updatedAt": "2026-12-11T08:12:16.475Z"
+    },
+    "approval": {
+      "status": "complete",
+      "message": "Revision 1 approved.",
+      "updatedAt": "2026-12-11T08:12:16.475Z"
+    },
+    "media": {
+      "status": "complete",
+      "message": "Narration, timed captions, and an original ambient bed are ready. Scene timing was aligned to narration; final runtime is 15.63 seconds.",
+      "updatedAt": "2026-12-11T08:12:43.096Z",
+      "narration": "audio/narration.wav",
+      "srt": "audio/captions.srt",
+      "vtt": "audio/captions.vtt",
+      "music": "audio/music-bed.wav",
+      "timeline": "audio/timeline.json",
+      "originalDurationSeconds": 30,
+      "alignedDurationSeconds": 15.633333333333333,
+      "adjustedScenes": [
+        "scene-01",
+        "scene-02",
+        "scene-03",
+        "scene-04",
+        "scene-05"
+      ]
+    },
+    "render": {
+      "status": "complete",
+      "message": "Rendered 1 video format.",
+      "updatedAt": "2026-12-11T08:13:01.359Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/pmspace-ai-69a7c70a-landscape.mp4",
+          "sizeBytes": 2727295,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15.7,
+          "hasAudio": true
+        }
+      ]
+    },
+    "quality": {
+      "status": "complete",
+      "message": "Output files exist and pass duration, dimensions, and audio-stream checks.",
+      "updatedAt": "2026-12-11T08:13:01.359Z"
+    },
+    "export": {
+      "status": "complete",
+      "message": "Preview and download your generated video files.",
+      "updatedAt": "2026-12-11T08:13:01.359Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/pmspace-ai-69a7c70a-landscape.mp4",
+          "sizeBytes": 2727295,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15.7,
+          "hasAudio": true
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/pmspace-ai-69a7c70a-landscape.mp4",
+      "sizeBytes": 2727295,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 15.7,
+      "hasAudio": true
+    }
+  ],
+  "storyboardRevision": 1,
+  "approvedRevision": 1
+}

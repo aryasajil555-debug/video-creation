@@ -34,9 +34,51 @@ Open the Next.js workspace at the local address printed by `npm run dev`. Projec
 
 `npm run studio` still launches the older standalone demo review server. `npm run hf:dev` launches HyperFrames preview for compositions; `npm run dev` now runs the Next.js Video Factory UI.
 
-Website capture runs inside the existing project workflow through `scripts/capture_site.py`. It uses headless Chromium for JavaScript-rendered pages and BeautifulSoup for readable text, headings, structured product/company metadata, same-host links, and image references. It checks the site's sitemap and relevant internal links, ranks up to five pages against the video brief, skips navigation/cookie/ad noise, and writes the review text to the same `capture/extracted/visible-text.txt` artifact used by the current storyboard flow. The UI, local Ollama storyboard generation, narration/caption generation, synchronized timeline, and render pipeline are unchanged.
+Website capture runs inside the existing project workflow through `scripts/capture_site.py`. It uses headless Chromium for JavaScript-rendered pages and BeautifulSoup for source-linked facts, headings, structured product/company specifications, relevant links, image references, and video/poster references. It checks sitemap and internal links, ranks up to three pages against the video brief, removes navigation/cookie/ad noise, and writes the existing `capture/extracted/visible-text.txt` artifact plus a provenance-rich `site-content.json` and `capture-log.jsonl`. It downloads at most six small same-host raster images, rejects cross-host redirects and unsupported content, and presents local previews in Source Review. Nothing is used as an exact website visual unless the user selects it there.
 
-Capture is bounded to three pages, a 12-second per-page navigation timeout, and a 45-second crawl budget (with the API enforcing a 70-second hard stop). Sitemap checks are capped and browser DNS validation is asynchronous and cached per hostname. It blocks local/private addresses and cross-host navigation and does not download images, fonts, or media. It creates a separate `.venv-capture` so browser scraping dependencies do not alter the audio environment. To use another Python executable, set `CAPTURE_PYTHON` to its absolute path before starting Next.js.
+Capture is bounded to three pages, a 12-second per-page navigation timeout, a 45-second crawl budget, six images at no more than 5 MB each (20 MB total), and a 70-second API hard stop. Before crawling, it follows safe public HTTP redirects and tries the common `www`/non-`www` and HTTP/HTTPS start-address variants; the resolved canonical site host is then the navigation boundary. Redirects and requests to local/private addresses are still blocked, and page links cannot navigate to unrelated hosts. Sitemap checks are capped and browser DNS validation is asynchronous and cached per hostname. Videos are recorded as references; large video files, fonts, and arbitrary CDN assets are not fetched. It creates a separate `.venv-capture` so browser dependencies do not alter the audio environment. To use another Python executable, set `CAPTURE_PYTHON` to its absolute path before starting Next.js.
+
+## Content-first visual plans
+
+Storyboard JSON includes an evidence-cited `creativeStrategy` (company, offerings, problems, target audience, value proposition, message, topics, storyline, and CTA), scene-specific `evidenceIds`, optional `assetIds`, `generationStrategy`, a `visualMode`, and explicit motion/layout/transition choices. Unknown evidence and asset IDs are dropped. Website images are optional; exact product/UI/brand references are used only when selected and scene-matched. With no useful image, generated-video scenes stay AI footage rather than reverting to generic shapes. Each scene visual direction specifies subject and appearance, action, environment/background, camera angle/movement, lighting/style, and motion progression.
+
+The HyperFrames composition preserves the narration-aligned timeline, titles, branding, captions, and audio. For scenes explicitly planned as kinetic typography or evidence-based diagrams, the existing composition remains available. Photorealistic scenes use ComfyUI-generated video; rejected/missing footage is never replaced with random graphics. AI footage is silent, so the existing narration, captions, and music tracks remain authoritative. Every generated clip is inspected with a vision model across four individual frames and checked for measurable temporal motion. A failed or unavailable check cannot be clip-approved or rendered.
+
+## Optional local ComfyUI image and video generation
+
+Video generation is local and opt-in. Install/run ComfyUI in its own Python environment (do not reuse `.venv-capture` or `.venv-audio`) and bind it to loopback:
+
+```sh
+cd ~/ComfyUI
+.venv/bin/python main.py --listen 127.0.0.1 --port 8188
+```
+
+The default app endpoint is `http://127.0.0.1:8188`. Override it with `COMFYUI_BASE_URL` before starting Next.js. For a remote endpoint, also set `COMFYUI_API_TOKEN`; remote unauthenticated endpoints are rejected. Keep local ComfyUI on loopback rather than exposing it to an untrusted network.
+
+The verified video workflow targets the Wan 2.2 TI2V-5B model family and requires these files in the matching ComfyUI model folders:
+
+- `diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`
+- `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`
+- `vae/wan2.2_vae.safetensors`
+
+The worker checks ComfyUI's exact Wan model files and required node classes before queueing. It supports the built-in Wan text-to-video graph and reference-image-to-video graph, streams video progress via WebSocket with REST polling fallback, and downloads silent H.264 MP4 clips into the project. It uses up to 20 steps, 24 fps, a maximum 5-second source clip, and dimensions matched to the first requested format (832×480 landscape, 480×832 portrait, 640×640 square).
+
+An optional **SDXL text-to-image → Wan image-to-video** path is implemented as a separate reusable ComfyUI graph (`CheckpointLoaderSimple` → CLIP conditioning → latent sampler → VAE decode → `SaveImage`). It is enabled only when all of the following hold: an exact installed checkpoint is named by `COMFYUI_IMAGE_CHECKPOINT`, `COMFYUI_IMAGE_MODEL_FAMILY=sdxl` is explicitly declared, and the required ComfyUI nodes are present. The image workflow must successfully execute and return a valid PNG before its original keyframe is uploaded as Wan's `start_image`. If no image model is configured/available, the worker logs why and uses the independently verified Wan text-to-video method instead. No image checkpoint is currently installed on the development ComfyUI instance, so T2I is implemented but not locally executable until a compatible checkpoint is installed and verified.
+
+Model compatibility is task-specific; the application does not treat model names as interchangeable:
+
+| Model family | Local evidence/status | Workflow |
+|---|---|---|
+| Wan 2.2 TI2V 5B | Installed and previously executed on ComfyUI 0.48.0; required Wan nodes/files verified | T2V and I2V |
+| SDXL | Generic checkpoint graph implemented; no checkpoint was present at last inventory | Optional T2I only after explicit configuration and successful execution |
+| FLUX | No installed model or implemented graph was found | Not enabled; compatibility not assumed |
+| LTX | No installed model or implemented graph was found | Not enabled; compatibility not assumed |
+
+The local GPU is an RTX 3090 with 24 GB VRAM. A current model/node inventory is queried at runtime; the app does not download models or switch model families automatically. Set `COMFYUI_IMAGE_CHECKPOINT` and `COMFYUI_IMAGE_MODEL_FAMILY=sdxl` only after installing a known compatible SDXL checkpoint in ComfyUI and verifying it can execute this graph.
+
+When a reference image is selected for a scene, the worker uploads and verifies it before using Wan I2V. Otherwise `generationStrategy=auto` uses the T2I→I2V path only if its full capability preflight passes; otherwise it runs Wan T2V. Direct text-to-video can also be explicitly requested. T2I intermediates are stored under `assets/generated/keyframes/`, and each clip manifest records the chosen method and ComfyUI prompt IDs.
+
+Clip generation is gated by the approved storyboard and completed narration timeline. Every candidate is previewable. All four sampled frames must pass relevance, and FFmpeg must measure actual frame-to-frame motion; failed/unavailable candidates cannot be approved or rendered. Retry generation or revise and reapprove the storyboard. The final composition refuses missing or failed footage rather than silently drawing generic geometry.
 
 Run the local extraction fixtures (e-commerce product, SaaS, and company pages) together with the Node test suite using `npm test`. The Python tests are offline fixtures; they do not make requests to external websites.
 

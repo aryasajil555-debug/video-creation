@@ -1,0 +1,98 @@
+{
+	"systeminfo": "WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "small",
+		"multilingual": false,
+		"vocab": 51864,
+		"audio": {
+			"ctx": 1500,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"text": {
+			"ctx": 448,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"mels": 80,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/home/sijo/.cache/hyperframes/whisper/models/ggml-small.en.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:02,500"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 2500
+			},
+			"text": " Transform your workflow with Space Lean."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,500",
+				"to": "00:00:04,680"
+			},
+			"offsets": {
+				"from": 2500,
+				"to": 4680
+			},
+			"text": " Blow to model and get a build plan."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,680",
+				"to": "00:00:09,240"
+			},
+			"offsets": {
+				"from": 4680,
+				"to": 9240
+			},
+			"text": " Stay in sync with your team through live updates, comments, and activity feeds."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:09,240",
+				"to": "00:00:12,440"
+			},
+			"offsets": {
+				"from": 9240,
+				"to": 12440
+			},
+			"text": " Dict critical path risks and catch delays early."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:12,440",
+				"to": "00:00:14,920"
+			},
+			"offsets": {
+				"from": 12440,
+				"to": 14920
+			},
+			"text": " Dissolve crew conflicts automatically."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:14,920",
+				"to": "00:00:17,440"
+			},
+			"offsets": {
+				"from": 14920,
+				"to": 17440
+			},
+			"text": " Fill out the form below and we'll be in touch."
+		}
+	]
+}

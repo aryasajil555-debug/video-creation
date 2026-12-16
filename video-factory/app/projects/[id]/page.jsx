@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-const STAGE_ORDER = ["brief", "capture", "source_review", "storyboard", "approval", "media", "render", "quality", "export"];
+const STAGE_ORDER = ["brief", "capture", "source_review", "storyboard", "approval", "media", "footage", "render", "quality", "export"];
 const LABELS = {
   brief: "Brief",
   capture: "Capture",
@@ -11,6 +11,7 @@ const LABELS = {
   storyboard: "Storyboard",
   approval: "Approval",
   media: "Voice & Captions",
+  footage: "AI Clips",
   render: "Render",
   quality: "Quality Check",
   export: "Export",
@@ -23,6 +24,7 @@ const STAGE_TARGETS = {
   storyboard: "step-storyboard",
   approval: "step-storyboard",
   media: "step-media",
+  footage: "step-footage",
   render: "step-render",
   quality: "step-render",
   export: "step-export",
@@ -127,6 +129,29 @@ function getGuidance(project, storyboard) {
       pct: null,
     };
   }
+  if (project.stages.footage?.status === "needs_review") {
+    return {
+      tone: "action",
+      badge: "YOUR TURN · AI FOOTAGE",
+      title: "Review the generated scene clips",
+      detail: "Preview each ComfyUI clip, choose which ones belong in the final video, then approve your selection.",
+      target: "step-footage",
+      cta: "Review AI Clips ↓",
+      pct: null,
+    };
+  }
+  const generatedScenes = storyboard?.scenes?.some((scene) => scene.visualMode === "generated-video");
+  if (project.stages.media.status === "complete" && generatedScenes && ["ready", "failed"].includes(project.stages.footage?.status)) {
+    return {
+      tone: "action",
+      badge: "NEXT · LOCAL COMFYUI",
+      title: "Generate the approved AI video shots",
+      detail: "ComfyUI will make silent Wan 2.2 clips for the storyboard scenes marked as AI-generated footage.",
+      target: "step-footage",
+      cta: "Go to AI Clips ↓",
+      pct: null,
+    };
+  }
   if (project.stages.media.status === "complete" && project.stages.render.status !== "complete") {
     return {
       tone: "action",
@@ -165,8 +190,13 @@ export default function ProjectWorkspace({ params }) {
   const [project, setProject] = useState(null);
   const [sourceText, setSourceText] = useState("");
   const [sourceLoaded, setSourceLoaded] = useState(false);
+  const [sourceAssets, setSourceAssets] = useState([]);
+  const [selectedAssetIds, setSelectedAssetIds] = useState([]);
+  const [sourcePages, setSourcePages] = useState([]);
+  const [captureDiagnostics, setCaptureDiagnostics] = useState([]);
   const [storyboard, setStoryboard] = useState(null);
   const [timeline, setTimeline] = useState(null);
+  const [selectedClipSceneIds, setSelectedClipSceneIds] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -185,6 +215,13 @@ export default function ProjectWorkspace({ params }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not load this project.");
       setProject(data.project);
+      if (data.project.stages?.footage?.status === "needs_review") {
+        setSelectedClipSceneIds(data.project.approvedGeneratedSceneIds?.length
+          ? data.project.approvedGeneratedSceneIds
+          : (data.project.stages.footage.clips || []).filter((clip) => clip.visualRelevance?.status === "evaluated" && clip.visualRelevance.relevant && clip.visualRelevance.motionCheck?.status === "passed").map((clip) => clip.sceneId));
+      } else if (data.project.stages?.footage?.status === "complete") {
+        setSelectedClipSceneIds(data.project.approvedGeneratedSceneIds || []);
+      }
       if (data.project.status !== "running") {
         setNotice((current) => current.startsWith("Storyboard approved.") ? "" : current);
       }
@@ -192,9 +229,17 @@ export default function ProjectWorkspace({ params }) {
       if (["complete", "needs_review"].includes(data.project.stages?.capture?.status)) {
         const sourceResponse = await fetch(`/api/projects/${projectId}/source`, { cache: "no-store" });
         if (sourceResponse.ok) {
-          setSourceText((await sourceResponse.json()).text || "");
+          const sourceData = await sourceResponse.json();
+          setSourceText(sourceData.text || "");
+          setSourceAssets(sourceData.assets || []);
+          setSourcePages(sourceData.pages || []);
+          setCaptureDiagnostics(sourceData.diagnostics || []);
+          setSelectedAssetIds(data.project.selectedAssetIds || sourceData.selectedAssetIds || []);
         } else {
           setSourceText("");
+          setSourceAssets([]);
+          setSourcePages([]);
+          setCaptureDiagnostics([]);
         }
         setSourceLoaded(true);
       }
@@ -223,7 +268,7 @@ export default function ProjectWorkspace({ params }) {
 
   const progress = useMemo(() => {
     if (!project) return 0;
-    const done = STAGE_ORDER.filter((id) => project.stages?.[id]?.status === "complete").length;
+    const done = STAGE_ORDER.filter((id) => ["complete", "skipped"].includes(project.stages?.[id]?.status)).length;
     return Math.round((done / STAGE_ORDER.length) * 100);
   }, [project]);
 
@@ -260,6 +305,32 @@ export default function ProjectWorkspace({ params }) {
       ...current,
       scenes: current.scenes.map((scene, sceneIndex) => (sceneIndex === index ? { ...scene, [field]: value } : scene)),
     }));
+  }
+
+  function editVisualPlan(index, patch) {
+    setStoryboard((current) => ({
+      ...current,
+      scenes: current.scenes.map((scene, sceneIndex) => sceneIndex === index ? { ...scene, ...patch } : scene),
+    }));
+  }
+
+  function toggleSourceAsset(assetId) {
+    setSelectedAssetIds((current) => current.includes(assetId)
+      ? current.filter((value) => value !== assetId)
+      : [...current, assetId].slice(0, 12));
+  }
+
+  function toggleGeneratedClip(sceneId) {
+    setSelectedClipSceneIds((current) => current.includes(sceneId)
+      ? current.filter((value) => value !== sceneId)
+      : [...current, sceneId]);
+  }
+
+  function changeVisualMode(index, visualMode) {
+    const scene = storyboard?.scenes?.[index];
+    const sceneAsset = selectedAssetIds.find((assetId) => scene?.assetIds?.includes(assetId));
+    const assetIds = ["source-image", "generated-video"].includes(visualMode) ? (sceneAsset ? [sceneAsset] : []) : [];
+    editVisualPlan(index, { visualMode: visualMode === "source-image" && !sceneAsset ? "generated-video" : visualMode, assetIds });
   }
 
   async function requestNarrationSuggestion(scene, index) {
@@ -345,8 +416,16 @@ export default function ProjectWorkspace({ params }) {
     && project.stages.media.status !== "complete"
     && project.stages.media.status !== "running"
     && !isRunning;
+  const generatedScenesRequired = storyboard?.scenes?.some((scene) => scene.visualMode === "generated-video") === true;
+  const canGenerateClips = project.approvedRevision === project.storyboardRevision
+    && project.stages.approval.status === "complete"
+    && project.stages.media.status === "complete"
+    && generatedScenesRequired
+    && ["ready", "failed", "needs_review", "complete"].includes(project.stages.footage.status)
+    && !isRunning;
   const canRender = project.approvedRevision === project.storyboardRevision
     && project.stages.media.status === "complete"
+    && (!generatedScenesRequired || project.stages.footage.status === "complete")
     && project.stages.render.status !== "complete"
     && project.stages.render.status !== "running"
     && !isRunning;
@@ -398,7 +477,7 @@ export default function ProjectWorkspace({ params }) {
               title={`${LABELS[id]}: ${stage.status.replaceAll("_", " ")}`}
             >
               <span className="rail-icon" aria-hidden="true">
-                {stage.status === "complete" ? "✓" : stage.status === "running" ? "◌" : stage.status === "failed" ? "!" : String(index + 1).padStart(2, "0")}
+                {["complete", "skipped"].includes(stage.status) ? "✓" : stage.status === "running" ? "◌" : stage.status === "failed" ? "!" : String(index + 1).padStart(2, "0")}
               </span>
               <span>{LABELS[id]}</span>
             </button>
@@ -500,6 +579,39 @@ export default function ProjectWorkspace({ params }) {
               <div className="captured-copy" aria-label="Captured website text">
                 {sourceText || (sourceLoaded ? "No captured text file was found for this project yet. Retry Step 01 if you want to capture fresh copy." : "Loading captured text…")}
               </div>
+              {sourcePages.length > 0 && (
+                <div className="source-page-summary" aria-label="Pages used as source evidence">
+                  <p className="eyebrow">SOURCE PAGES · FACTS LINK BACK TO THESE PAGES</p>
+                  <div className="source-page-chips">{sourcePages.map((page) => <a key={page.url} href={page.url} target="_blank" rel="noreferrer">{page.title || page.url} ↗</a>)}</div>
+                </div>
+              )}
+              {captureDiagnostics.some((event) => event.level === "warning") && (
+                <details className="capture-diagnostics">
+                  <summary>Capture notes · {captureDiagnostics.filter((event) => event.level === "warning").length} items need attention</summary>
+                  <ul>{captureDiagnostics.filter((event) => event.level === "warning").map((event, index) => <li key={`${event.url || event.message}-${index}`}>{event.message}{event.url ? <> · <a href={event.url} target="_blank" rel="noreferrer">source ↗</a></> : null}</li>)}</ul>
+                </details>
+              )}
+              {sourceAssets.length > 0 && (
+                <div className="source-asset-review">
+                  <div className="asset-review-heading">
+                    <div>
+                      <p className="eyebrow">CAPTURED WEBSITE IMAGES</p>
+                      <p className="card-description">Choose the real product and service images the video may use. Selected images are matched to scenes by their visual descriptions and cited source pages; other scenes use scene-specific AI footage.</p>
+                    </div>
+                    <span className="asset-count">{selectedAssetIds.length} / {sourceAssets.length} selected</span>
+                  </div>
+                  <div className="source-asset-grid">
+                    {sourceAssets.map((asset) => (
+                      <label className={`source-asset-card${selectedAssetIds.includes(asset.assetId) ? " source-asset-selected" : ""}`} key={asset.assetId}>
+                        <img src={asset.previewUrl} alt={asset.alt} loading="lazy" />
+                        <span className="source-asset-choice"><input type="checkbox" checked={selectedAssetIds.includes(asset.assetId)} onChange={() => toggleSourceAsset(asset.assetId)} /><span>{asset.alt || asset.pageTitle || "Website image"}</span></span>
+                        <small>{asset.pageTitle || "Captured source"}</small>
+                      </label>
+                    ))}
+                  </div>
+                  <p className="asset-provenance-note">Each image keeps its source URL and page context. Unrelated or decorative assets are filtered and are never assigned to a scene just because they were selected first.</p>
+                </div>
+              )}
               <label className="confirm-row">
                 <input type="checkbox" checked={sourceConfirmed} onChange={(event) => setSourceConfirmed(event.target.checked)} />
                 <span>I reviewed this capture and confirm it’s ready to use as source material for the video script.</span>
@@ -507,7 +619,7 @@ export default function ProjectWorkspace({ params }) {
               <button
                 className="primary-button compact-button"
                 disabled={!sourceConfirmed || busy || project.stages.source_review.status === "complete"}
-                onClick={() => runAction("source", "PATCH", { reviewed: true })}
+                onClick={() => runAction("source", "PATCH", { reviewed: true, selectedAssetIds })}
               >
                 {project.stages.source_review.status === "complete" ? "✓ Source Review Complete" : <>Confirm Source Review <span>→</span></>}
               </button>
@@ -556,6 +668,26 @@ export default function ProjectWorkspace({ params }) {
                 </div>
                 <span className={`stage-state state-${project.stages.storyboard.status}`}>{project.stages.storyboard.status.replaceAll("_", " ")}</span>
               </div>
+              {storyboard.creativeStrategy && (
+                <details className="source-page-summary" open>
+                  <summary className="eyebrow">AI CONTENT ANALYSIS · REVIEW BEFORE APPROVAL</summary>
+                  <div className="captured-copy">
+                    <p><strong>Company:</strong> {storyboard.creativeStrategy.companySummary || "Not specified"}</p>
+                    <p><strong>Offerings:</strong> {(storyboard.creativeStrategy.offerings || []).join(" · ") || "Not specified"}</p>
+                    <p><strong>Problems addressed:</strong> {(storyboard.creativeStrategy.problemsSolved || []).join(" · ") || "Not specified"}</p>
+                    <p><strong>Audience:</strong> {storyboard.creativeStrategy.targetAudience || "Not specified"}</p>
+                    <p><strong>Value proposition:</strong> {storyboard.creativeStrategy.valueProposition || "Not specified"}</p>
+                    <p><strong>Main message:</strong> {storyboard.creativeStrategy.mainMessage || "Not specified"}</p>
+                    <p><strong>Topics:</strong> {(storyboard.creativeStrategy.selectedTopics || []).join(" · ") || "Not specified"}</p>
+                    <p><strong>Storyline:</strong> {storyboard.creativeStrategy.storyline || "Not specified"}</p>
+                    <p><strong>Call to action:</strong> {storyboard.creativeStrategy.callToAction || "Not specified"}</p>
+                    {storyboard.creativeStrategy.evidenceIds?.length > 0 && <p><strong>Supported by:</strong> {storyboard.creativeStrategy.evidenceIds.map((evidenceId) => {
+                      const fact = sourcePages.flatMap((page) => page.facts || []).find((item) => item.evidenceId === evidenceId);
+                      return fact ? <a key={evidenceId} href={fact.sourceUrl} target="_blank" rel="noreferrer" title={fact.text}>{fact.kind} ↗ </a> : null;
+                    })}</p>}
+                  </div>
+                </details>
+              )}
               <div className="scene-editor-list">
                 {storyboard.scenes.map((scene, index) => (
                   <article className={`scene-editor${index === failedSceneIndex ? " scene-editor-warning" : ""}`} key={scene.id}>
@@ -598,6 +730,52 @@ export default function ProjectWorkspace({ params }) {
                       Visual direction
                       <textarea rows={2} value={scene.visual} maxLength={1200} onChange={(event) => editScene(index, "visual", event.target.value)} />
                     </label>
+                    <div className="visual-plan-grid">
+                      <label>Visual source
+                        <select value={scene.visualMode === "inspired-graphic" ? "generated-video" : scene.visualMode || "generated-video"} onChange={(event) => changeVisualMode(index, event.target.value)}>
+                          <option value="source-image">Use approved website image</option>
+                          <option value="generated-video">Generate AI video with local ComfyUI</option>
+                          <option value="kinetic-type">Kinetic typography</option>
+                          <option value="data-visualization">Animated diagram</option>
+                        </select>
+                      </label>
+                      {scene.visualMode === "generated-video" && <label>AI generation method
+                        <select value={scene.generationStrategy || "auto"} onChange={(event) => editVisualPlan(index, { generationStrategy: event.target.value })}>
+                          <option value="auto">Auto · keyframe when available, otherwise direct video</option>
+                          <option value="keyframe-to-video">Generate an image keyframe, then animate it</option>
+                          <option value="text-to-video">Direct text-to-video</option>
+                        </select>
+                      </label>}
+                      <label>Motion
+                        <select value={scene.motionPreset || "ken-burns-in"} onChange={(event) => editVisualPlan(index, { motionPreset: event.target.value })}>
+                          <option value="ken-burns-in">Cinematic push in</option><option value="ken-burns-out">Pull back</option><option value="pan-left">Track left</option><option value="pan-right">Track right</option><option value="parallax">Parallax drift</option><option value="draw-on">Draw-on motion</option><option value="kinetic-type">Kinetic typography</option><option value="orbit">Orbiting accents</option>
+                        </select>
+                      </label>
+                      <label>Composition
+                        <select value={scene.layoutPreset || "full-bleed"} onChange={(event) => editVisualPlan(index, { layoutPreset: event.target.value })}>
+                          <option value="full-bleed">Full-bleed</option><option value="split-left">Split · visual left</option><option value="split-right">Split · visual right</option><option value="editorial">Editorial</option><option value="centered">Centered title</option>
+                        </select>
+                      </label>
+                      <label>Transition
+                        <select value={scene.transition || "mask-reveal"} onChange={(event) => editVisualPlan(index, { transition: event.target.value })}>
+                          <option value="mask-reveal">Mask reveal</option><option value="push-left">Push left</option><option value="push-right">Push right</option><option value="zoom">Zoom through</option><option value="cut">Clean cut</option>
+                        </select>
+                      </label>
+                    </div>
+                    {["source-image", "generated-video"].includes(scene.visualMode) && (
+                      <label className="scene-asset-select">{scene.visualMode === "generated-video" ? "Reference image for image-to-video (optional)" : "Approved visual asset"}
+                        <select value={scene.assetIds?.[0] || ""} disabled={scene.generationStrategy === "text-to-video"} onChange={(event) => editVisualPlan(index, { assetIds: event.target.value ? [event.target.value] : [], visualMode: scene.visualMode === "generated-video" ? "generated-video" : event.target.value ? "source-image" : "generated-video" })}>
+                          <option value="">{scene.visualMode === "generated-video" ? "Generate from text only…" : "Choose a captured image…"}</option>
+                          {sourceAssets.filter((asset) => selectedAssetIds.includes(asset.assetId)).map((asset) => <option key={asset.assetId} value={asset.assetId}>{asset.pageTitle ? `${asset.pageTitle} — ` : ""}{asset.alt || asset.description || "Website image"}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    {scene.evidenceIds?.length > 0 && (
+                      <div className="scene-evidence-list"><span>CLAIMS / REFERENCES</span>{scene.evidenceIds.map((evidenceId) => {
+                        const fact = sourcePages.flatMap((page) => page.facts || []).find((item) => item.evidenceId === evidenceId);
+                        return fact ? <a key={evidenceId} href={fact.sourceUrl} target="_blank" rel="noreferrer" title={fact.text}>{fact.kind} ↗</a> : null;
+                      })}</div>
+                    )}
                   </article>
                 ))}
               </div>
@@ -621,7 +799,7 @@ export default function ProjectWorkspace({ params }) {
                 <div>
                   <p className="eyebrow">STEP 05 · AUDIO</p>
                   <h2>{project.stages.media.status === "complete" ? "Narration and Captions Are Ready" : "Prepare Voice and Captions"}</h2>
-                  <p className="card-description">Creates voiceover for every scene, timed captions, and subtle background music.</p>
+                  <p className="card-description">Creates voiceover for every scene, timed captions, and subtle background music.{generatedScenesRequired ? " Scenes explicitly marked for local ComfyUI generation will be generated after audio, then paused for clip review." : ""}</p>
                 </div>
                 <span className={`stage-state state-${project.stages.media.status}`}>{project.stages.media.status.replaceAll("_", " ")}</span>
               </div>
@@ -650,11 +828,69 @@ export default function ProjectWorkspace({ params }) {
             </section>
           )}
 
+          {project.stages.media.status === "complete" && (generatedScenesRequired || ["running", "failed", "needs_review", "complete"].includes(project.stages.footage.status)) && (
+            <section id="step-footage" className={`workspace-card next-work-card ${project.activeStage === "footage" ? "workspace-card-active" : ""}`}>
+              <div className="section-title-row">
+                <div>
+                  <p className="eyebrow">STEP 06 · LOCAL AI VIDEO</p>
+                  <h2>{project.stages.footage.status === "needs_review" ? "Review Generated Clips" : project.stages.footage.status === "complete" ? "AI Clip Selection Approved" : "Generate AI Scene Clips"}</h2>
+                  <p className="card-description">ComfyUI creates original scene footage from the approved, text-grounded storyboard. When an explicitly configured SDXL checkpoint is installed, an original keyframe is generated and animated with Wan 2.2 I2V; otherwise the verified Wan T2V workflow is used. Website images remain optional references. Clips are silent; approved narration, captions, and music stay synchronized.</p>
+                </div>
+                <span className={`stage-state state-${project.stages.footage.status}`}>{project.stages.footage.status.replaceAll("_", " ")}</span>
+              </div>
+              {project.stages.footage.status === "failed" && <div className="error-inline">{project.stages.footage.message}</div>}
+              {project.stages.footage.status === "running" && <StageProgressBox stage={project.stages.footage} fallbackLabel="Generating clips with ComfyUI…" />}
+                  {project.stages.footage.status === "ready" && <p className="approval-flow-note">Scene-specific AI video prompts use reviewed website evidence and only the reference image matched to that scene. ComfyUI generation is explicit and each clip must pass relevance review before rendering.</p>}
+              {project.stages.footage.status === "needs_review" && (
+                <>
+                  <p className="approval-flow-note">Preview every generated shot. Each candidate is checked for framewise relevance and real temporal motion; failed or unavailable checks cannot be approved. Retry failed scenes or revise the storyboard before rendering.</p>
+                  <div className="generated-clip-review-grid">
+                    {(project.stages.footage.clips || []).map((clip) => {
+                      const scene = storyboard?.scenes?.find((item) => item.id === clip.sceneId);
+                      const clipPassed = clip.visualRelevance?.status === "evaluated" && clip.visualRelevance.relevant && clip.visualRelevance.motionCheck?.status === "passed";
+                      return (
+                        <article className="generated-clip-card" key={clip.sceneId}>
+                          <video controls muted playsInline preload="metadata" src={`/api/projects/${projectId}/clips/${clip.sceneId}`} />
+                          <div className="generated-clip-meta">
+                            <label className="generated-clip-choice">
+                              <input type="checkbox" checked={selectedClipSceneIds.includes(clip.sceneId)} disabled={!clipPassed} onChange={() => toggleGeneratedClip(clip.sceneId)} />
+                              <span><b>{scene?.title || clip.sceneId}</b><small>{clip.width} × {clip.height} · {Number(clip.durationSeconds).toFixed(2)}s · seed {clip.seed}</small></span>
+                            </label>
+                            {clip.sourceAssetId && <small className="clip-reference-note">Image-to-video · approved website reference</small>}
+                            {clip.keyframePath && <small className="clip-reference-note">Original AI keyframe → image-to-video</small>}
+                            {clip.visualRelevance?.status === "evaluated" && <small className={clipPassed ? "clip-reference-note" : "error-inline"}>Visual relevance {Math.round(clip.visualRelevance.score * 100)}% · {clip.visualRelevance.reason}</small>}
+                            {clip.visualRelevance?.motionCheck && <small className={clipPassed ? "clip-reference-note" : "error-inline"}>Motion check · {clip.visualRelevance.motionCheck.reason} {clip.visualRelevance.motionCheck.meanLumaDelta !== undefined ? `(mean frame delta ${clip.visualRelevance.motionCheck.meanLumaDelta})` : ""}</small>}
+                            {clip.visualRelevance?.status !== "evaluated" && <small className="error-inline">Automatic visual check unavailable · {clip.visualRelevance?.reason || "no assessment"}</small>}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  <div className="story-actions">
+                    <button className="secondary-action" disabled={busy || isRunning} onClick={() => runAction("clips")}>{busy ? <><span className="spinner dark-spinner" /> Starting…</> : "Regenerate AI Clips"}</button>
+                    <button className="primary-button compact-button" disabled={busy || isRunning || (project.stages.footage.clips || []).some((clip) => clip.visualRelevance?.status !== "evaluated" || !clip.visualRelevance.relevant || clip.visualRelevance.motionCheck?.status !== "passed") || selectedClipSceneIds.length !== storyboard?.scenes?.filter((scene) => scene.visualMode === "generated-video").length} onClick={() => runAction("clips", "PATCH", { action: "approve", sceneIds: selectedClipSceneIds })}>Approve {selectedClipSceneIds.length} Clip{selectedClipSceneIds.length === 1 ? "" : "s"} <span>→</span></button>
+                  </div>
+                </>
+              )}
+              {project.stages.footage.status === "complete" && (
+                <>
+                  <div className="success-inline">✓ {project.stages.footage.message}</div>
+                  {project.approvedGeneratedSceneIds?.length > 0 && <div className="generated-clip-review-grid">{(project.stages.footage.clips || []).filter((clip) => project.approvedGeneratedSceneIds.includes(clip.sceneId)).map((clip) => <article className="generated-clip-card" key={clip.sceneId}><video controls muted playsInline preload="metadata" src={`/api/projects/${projectId}/clips/${clip.sceneId}`} /><div className="generated-clip-meta"><b>{storyboard?.scenes?.find((scene) => scene.id === clip.sceneId)?.title || clip.sceneId}</b><small>{clip.width} × {clip.height} · {Number(clip.durationSeconds).toFixed(2)}s</small></div></article>)}</div>}
+                </>
+              )}
+              {canGenerateClips && project.stages.footage.status !== "needs_review" && (
+                <button className="secondary-action" disabled={busy || isRunning} onClick={() => runAction("clips")}>
+                  {busy ? <><span className="spinner dark-spinner" /> Starting…</> : project.stages.footage.status === "failed" ? "Retry AI Clip Generation" : project.stages.footage.status === "complete" ? "Regenerate AI Clips" : "Generate AI Clips"}
+                </button>
+              )}
+            </section>
+          )}
+
           {(project.stages.media.status === "complete" || project.stages.render.status === "running" || project.stages.render.status === "failed") && (
             <section id="step-render" className={`workspace-card ${project.activeStage === "render" || project.activeStage === "quality" ? "workspace-card-active" : ""}`}>
               <div className="section-title-row">
                 <div>
-                  <p className="eyebrow">STEP 06 · VIDEO</p>
+                  <p className="eyebrow">STEP 07 · VIDEO</p>
                   <h2>Render Selected Formats</h2>
                   <p className="card-description">Builds your finished videos in every selected size with captions and balanced sound.</p>
                 </div>
@@ -680,7 +916,7 @@ export default function ProjectWorkspace({ params }) {
             <section id="step-export" className={`workspace-card exports-card ${project.activeStage === "export" ? "workspace-card-active" : ""}`}>
               <div className="section-title-row">
                 <div>
-                  <p className="eyebrow">STEP 07 · EXPORT</p>
+                  <p className="eyebrow">STEP 08 · EXPORT</p>
                   <h2>Your Videos Are Ready</h2>
                   <p className="card-description">Preview or download the selected formats. Captions are also available as SRT and VTT above.</p>
                 </div>
@@ -720,7 +956,7 @@ export default function ProjectWorkspace({ params }) {
           <section className="aside-card safety-card">
             <span className="safety-icon">✓</span>
             <h3>Approval Stays Explicit</h3>
-            <p>Capture and storyboard are separate review gates. Editing a saved storyboard creates a new revision and requires reapproval.</p>
+            <p>Capture, storyboard, and selected AI clips have separate review gates. Editing a saved storyboard creates a new revision and requires reapproval.</p>
           </section>
 
           <section className="aside-card status-explainer">

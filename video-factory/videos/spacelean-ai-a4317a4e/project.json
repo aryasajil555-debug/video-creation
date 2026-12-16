@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "spacelean-ai-a4317a4e",
+  "name": "spacelean.ai",
+  "brief": {
+    "url": "https://spacelean.ai/",
+    "prompt": "prepare a demo for the product",
+    "audience": "",
+    "tone": "Clear and professional",
+    "durationSeconds": 30,
+    "formats": [
+      "landscape"
+    ]
+  },
+  "status": "complete",
+  "activeStage": "export",
+  "createdAt": "2026-12-14T12:24:48.422Z",
+  "updatedAt": "2026-12-14T12:29:02.653Z",
+  "stages": {
+    "brief": {
+      "status": "complete",
+      "message": "Brief saved locally.",
+      "updatedAt": "2026-12-14T12:24:48.422Z"
+    },
+    "capture": {
+      "status": "complete",
+      "message": "Website capture completed.",
+      "updatedAt": "2026-12-14T12:25:18.492Z",
+      "path": "spacelean-ai-a4317a4e/capture"
+    },
+    "source_review": {
+      "status": "complete",
+      "message": "You reviewed the captured page text.",
+      "updatedAt": "2026-12-14T12:26:03.352Z"
+    },
+    "storyboard": {
+      "status": "complete",
+      "message": "Revision 1 approved.",
+      "updatedAt": "2026-12-14T12:27:08.764Z"
+    },
+    "approval": {
+      "status": "complete",
+      "message": "Revision 1 approved.",
+      "updatedAt": "2026-12-14T12:27:08.764Z"
+    },
+    "media": {
+      "status": "complete",
+      "message": "Narration, timed captions, and an original ambient bed are ready. Scene timing was aligned to narration; final runtime is 17.57 seconds.",
+      "updatedAt": "2026-12-14T12:27:41.164Z",
+      "narration": "audio/narration.wav",
+      "srt": "audio/captions.srt",
+      "vtt": "audio/captions.vtt",
+      "music": "audio/music-bed.wav",
+      "timeline": "audio/timeline.json",
+      "originalDurationSeconds": 30,
+      "alignedDurationSeconds": 17.566666666666666,
+      "adjustedScenes": [
+        "scene-01",
+        "scene-02",
+        "scene-03",
+        "scene-04",
+        "scene-05",
+        "scene-06"
+      ]
+    },
+    "footage": {
+      "status": "skipped",
+      "message": "No AI-generated video scenes were selected; the approved graphics and source images will be used.",
+      "updatedAt": "2026-12-14T12:27:41.164Z"
+    },
+    "render": {
+      "status": "complete",
+      "message": "Rendered 1 video format.",
+      "updatedAt": "2026-12-14T12:29:02.653Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/spacelean-ai-a4317a4e-landscape.mp4",
+          "sizeBytes": 5690708,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 17.6,
+          "hasAudio": true
+        }
+      ]
+    },
+    "quality": {
+      "status": "complete",
+      "message": "Output files exist and pass duration, dimensions, and audio-stream checks.",
+      "updatedAt": "2026-12-14T12:29:02.653Z"
+    },
+    "export": {
+      "status": "complete",
+      "message": "Preview and download your generated video files.",
+      "updatedAt": "2026-12-14T12:29:02.653Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/spacelean-ai-a4317a4e-landscape.mp4",
+          "sizeBytes": 5690708,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 17.6,
+          "hasAudio": true
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/spacelean-ai-a4317a4e-landscape.mp4",
+      "sizeBytes": 5690708,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 17.6,
+      "hasAudio": true
+    }
+  ],
+  "storyboardRevision": 1,
+  "approvedRevision": 1,
+  "approvedGeneratedSceneIds": [],
+  "approvedGeneratedRevision": null,
+  "selectedAssetIds": [
+    "img-199bedc694fb117f",
+    "img-1cc0da94ffd57ccb",
+    "img-523d1e9119fc66ab",
+    "img-c85f489579a431f0",
+    "img-e14328ad76c655fb"
+  ]
+}

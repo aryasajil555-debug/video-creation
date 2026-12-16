@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -7,7 +7,9 @@ import { isProjectId, makeProjectId, stageDefinitions } from "../lib/projects.mj
 import { normalizeStructuredStoryboard, parseStoryboard } from "../lib/storyboard.mjs";
 import { countWords, getFailedNarrationDetails, getSuggestedWordLimit, suggestShorterNarration, validateNarrationSuggestion } from "../lib/narration-suggestion.mjs";
 import { getOllamaConfig } from "../lib/ollama-config.mjs";
-import { alignStoryboardToNarration, getNarrationRetrySpeed, writeComposition } from "./project-pipeline.mjs";
+import { buildSdxlTextToImageWorkflow, buildWanVideoWorkflow, generateComfyImage, generateWanVideoClip, getComfyConfig, getComfyImageGenerationCapability, getSdxlImageSettings, getWanVideoSettings } from "../lib/comfyui.mjs";
+import { buildSceneImagePrompt, buildSceneVideoPrompt, evaluateVisualRelevance, passesVisualQualityGate, selectSceneAssets } from "../lib/visual-relevance.mjs";
+import { alignStoryboardToNarration, getNarrationRetrySpeed, summarizeFrameDeltas, writeComposition } from "./project-pipeline.mjs";
 
 test("generic project IDs are path-safe and unique enough for local projects", () => {
   const id = makeProjectId("A sample project with spaces");
@@ -19,8 +21,330 @@ test("generic project IDs are path-safe and unique enough for local projects", (
 
 test("generic workflow exposes the expected resumable stages", () => {
   assert.deepEqual(stageDefinitions.map((stage) => stage.id), [
-    "brief", "capture", "source_review", "storyboard", "approval", "media", "render", "quality", "export",
+    "brief", "capture", "source_review", "storyboard", "approval", "media", "footage", "render", "quality", "export",
   ]);
+});
+
+test("ComfyUI configuration defaults to loopback and protects remote endpoints", () => {
+  assert.deepEqual(getComfyConfig({}), {
+    baseUrl: "http://127.0.0.1:8188",
+    token: "",
+    timeoutMs: 1_800_000,
+  });
+  assert.throws(() => getComfyConfig({ COMFYUI_BASE_URL: "https://video-worker.example" }), /require COMFYUI_API_TOKEN/);
+  assert.equal(getComfyConfig({ COMFYUI_BASE_URL: "https://video-worker.example", COMFYUI_API_TOKEN: "local-test-token" }).baseUrl, "https://video-worker.example");
+  assert.throws(() => getComfyConfig({ COMFYUI_BASE_URL: "http://user:pass@127.0.0.1:8188" }), /without credentials/);
+});
+
+test("Wan 2.2 clip settings stay within frame constraints and target the requested aspect", () => {
+  const short = getWanVideoSettings(0.5, "landscape");
+  assert.equal(short.width, 832);
+  assert.equal(short.height, 480);
+  assert.equal(short.frames, 17);
+  assert.equal(short.fps, 24);
+  assert.ok(short.playbackRate > 1);
+  const longPortrait = getWanVideoSettings(9, "portrait");
+  assert.equal(longPortrait.width, 480);
+  assert.equal(longPortrait.height, 832);
+  assert.equal(longPortrait.frames, 121);
+  assert.ok(longPortrait.playbackRate < 1);
+  assert.equal(getWanVideoSettings(4, "square").width, 640);
+  assert.throws(() => getWanVideoSettings(2, "panorama"), /Unsupported generated-video format/);
+});
+
+test("Wan 2.2 graph produces silent T2V or I2V MP4 outputs with bounded prompts", () => {
+  const textGraph = buildWanVideoWorkflow({ prompt: "A camera glides over a forest at sunrise.", durationSeconds: 2, seed: 42 });
+  assert.equal(textGraph.prompt["1"].inputs.unet_name, "wan2.2_ti2v_5B_fp16.safetensors");
+  assert.equal(textGraph.prompt["7"].inputs.length, 49);
+  assert.equal(textGraph.prompt["8"].inputs.steps, 20);
+  assert.equal(textGraph.prompt["10"].inputs.codec, "h264");
+  assert.equal(textGraph.prompt["11"].inputs.format, "mp4");
+  assert.equal("audio" in textGraph.prompt["10"].inputs, false);
+  assert.equal("12" in textGraph.prompt, false);
+  const imageGraph = buildWanVideoWorkflow({ prompt: "Animate the approved image with a gentle camera push.", referenceImageName: "approved/image.png", durationSeconds: 2, seed: 42 });
+  assert.deepEqual(imageGraph.prompt["7"].inputs.start_image, ["12", 0]);
+  assert.equal(imageGraph.prompt["12"].inputs.image, "approved/image.png");
+  assert.throws(() => buildWanVideoWorkflow({ prompt: "   " }), /visual direction/);
+});
+
+test("SDXL text-to-image graph is a distinct image workflow with validated aspect settings", () => {
+  const graph = buildSdxlTextToImageWorkflow({ prompt: "A construction engineer reviews a site schedule at a real jobsite.", checkpointName: "sdxl-base.safetensors", seed: 42 });
+  assert.equal(graph.prompt["1"].class_type, "CheckpointLoaderSimple");
+  assert.equal(graph.prompt["1"].inputs.ckpt_name, "sdxl-base.safetensors");
+  assert.equal(graph.prompt["4"].class_type, "EmptyLatentImage");
+  assert.equal(graph.prompt["7"].class_type, "SaveImage");
+  assert.equal(graph.prompt["7"].inputs.filename_prefix, "video-factory/keyframe");
+  assert.equal(graph.settings.width, 1024);
+  assert.equal(graph.settings.height, 576);
+  assert.deepEqual(getSdxlImageSettings("portrait"), { width: 576, height: 1024, steps: 28, cfg: 6.5, sampler: "dpmpp_2m", scheduler: "karras" });
+  assert.throws(() => buildSdxlTextToImageWorkflow({ prompt: "A scene", checkpointName: "../unknown.safetensors" }), /exact model filename/);
+  assert.throws(() => getSdxlImageSettings("panorama"), /Unsupported generated-image format/);
+});
+
+test("SDXL capability requires an explicit family, exact installed checkpoint, and all required nodes", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = new URL(input);
+    if (url.pathname === "/models/checkpoints") return Response.json(["sdxl-base.safetensors"]);
+    if (url.pathname.startsWith("/object_info/")) return Response.json({ [url.pathname.split("/").at(-1)]: {} });
+    throw new Error(`Unexpected ComfyUI request: ${url.pathname}`);
+  };
+  try {
+    const env = { COMFYUI_BASE_URL: "http://127.0.0.1:8188" };
+    assert.equal((await getComfyImageGenerationCapability({ env, checkpointName: "sdxl-base.safetensors" })).available, false);
+    const checked = await getComfyImageGenerationCapability({ env: { ...env, COMFYUI_IMAGE_MODEL_FAMILY: "sdxl" }, checkpointName: "not-installed.safetensors" });
+    assert.equal(checked.available, false);
+    const supported = await getComfyImageGenerationCapability({ env: { ...env, COMFYUI_IMAGE_MODEL_FAMILY: "sdxl" }, checkpointName: "sdxl-base.safetensors" });
+    assert.deepEqual({ available: supported.available, family: supported.family, checkpointName: supported.checkpointName }, { available: true, family: "sdxl", checkpointName: "sdxl-base.safetensors" });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("ComfyUI T2I validates and saves the original PNG keyframe before I2V", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "video-factory-comfy-t2i-"));
+  const originalFetch = globalThis.fetch;
+  let submittedWorkflow;
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0, 0, 0, 0]);
+  try {
+    const outputPath = join(directory, "keyframe.png");
+    globalThis.fetch = async (input, options = {}) => {
+      const url = new URL(input);
+      if (url.pathname === "/models/checkpoints") return Response.json(["sdxl-base.safetensors"]);
+      if (url.pathname.startsWith("/object_info/")) return Response.json({ [url.pathname.split("/").at(-1)]: {} });
+      if (url.pathname === "/prompt") {
+        submittedWorkflow = JSON.parse(options.body).prompt;
+        return Response.json({ prompt_id: "image-prompt-test" });
+      }
+      if (url.pathname === "/history/image-prompt-test") return Response.json({
+        "image-prompt-test": { status: { completed: true, status_str: "success" }, outputs: { "7": { images: [{ filename: "keyframe.png", subfolder: "video-factory", type: "output" }] } } },
+      });
+      if (url.pathname === "/view") return new Response(png, { status: 200 });
+      throw new Error(`Unexpected ComfyUI request: ${url.pathname}`);
+    };
+    const result = await generateComfyImage({
+      prompt: "Original shot of an engineer studying a construction schedule.", checkpointName: "sdxl-base.safetensors", format: "landscape", seed: 42,
+      outputPath, env: { COMFYUI_BASE_URL: "http://127.0.0.1:8188", COMFYUI_IMAGE_MODEL_FAMILY: "sdxl" },
+    });
+    assert.equal(result.promptId, "image-prompt-test");
+    assert.equal(result.family, "sdxl");
+    assert.equal(submittedWorkflow["1"].inputs.ckpt_name, "sdxl-base.safetensors");
+    assert.equal((await readFile(outputPath)).subarray(0, 4).toString("hex"), "89504e47");
+  } finally {
+    globalThis.fetch = originalFetch;
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("text-only generated scenes remain AI footage and do not inherit selected website images", () => {
+  const image = { assetId: "img-1111111111111111", alt: "Construction site planning dashboard", pageTitle: "Site Planning", pageUrl: "https://build.example/plans" };
+  const scene = { id: "scene-01", title: "Site planning", visualMode: "generated-video", generationStrategy: "auto", assetIds: [], visual: "Subject: site engineer", evidenceIds: [] };
+  const selected = selectSceneAssets([scene], [image])[0];
+  assert.equal(selected.visualMode, "generated-video");
+  assert.deepEqual(selected.assetIds, []);
+  const requested = selectSceneAssets([{ ...scene, assetIds: [image.assetId] }], [image])[0];
+  assert.equal(requested.visualMode, "generated-video");
+  assert.deepEqual(requested.assetIds, [image.assetId]);
+});
+
+test("scene image and video prompts cover physical detail, camera, lighting, style, and progression", () => {
+  const scene = {
+    title: "Construction planning",
+    visual: "Subject: a project engineer; Subject appearance: wearing a hard hat and reflective vest; Action: reviews a build schedule; Environment: an active construction site; Background: cranes and a concrete structure; Camera angle: eye-level medium shot; Camera movement: slow tracking move; Lighting: overcast natural daylight; Visual style: photorealistic documentary film; Motion progression: the engineer points to a plan as crews work behind them.",
+    evidenceIds: [],
+  };
+  const imagePrompt = buildSceneImagePrompt(scene);
+  const videoPrompt = buildSceneVideoPrompt(scene);
+  for (const phrase of ["main visual subject", "subject appearance", "physical action", "environment", "background and environment", "camera angle", "camera movement", "lighting and visual style", "visual style", "motion progression"]) {
+    assert.ok(imagePrompt.includes(phrase), `image prompt missing ${phrase}`);
+    assert.ok(videoPrompt.includes(phrase), `video prompt missing ${phrase}`);
+  }
+  assert.match(imagePrompt, /single coherent moment/);
+  assert.match(videoPrompt, /one continuous shot/);
+});
+
+test("temporal motion summary rejects static or missing samples", () => {
+  assert.equal(summarizeFrameDeltas("lavfi.signalstats.YAVG=0.01\nlavfi.signalstats.YAVG=0.02").status, "failed");
+  assert.equal(summarizeFrameDeltas("lavfi.signalstats.YAVG=2.1\nlavfi.signalstats.YAVG=3.0").present, true);
+  assert.equal(summarizeFrameDeltas("no ffmpeg data").status, "unavailable");
+});
+
+test("clip approval gate requires relevant framewise review and measured motion", () => {
+  const clip = { visualRelevance: { status: "evaluated", relevant: true, score: 0.9, motionCheck: { status: "passed", present: true } } };
+  assert.equal(passesVisualQualityGate(clip), true);
+  assert.equal(passesVisualQualityGate({ visualRelevance: { ...clip.visualRelevance, relevant: false } }), false);
+  assert.equal(passesVisualQualityGate({ visualRelevance: { ...clip.visualRelevance, motionCheck: { status: "failed", present: false } } }), false);
+  assert.equal(passesVisualQualityGate({ visualRelevance: { ...clip.visualRelevance, score: 0.4 } }), false);
+  assert.equal(passesVisualQualityGate({ visualRelevance: { status: "unavailable" } }), false);
+});
+
+test("scene asset matching uses citations and image context instead of the first selected image", () => {
+  const assets = [
+    { assetId: "img-1111111111111111", alt: "Blue insulated hiking bottle", pageTitle: "Trail Bottle", pageUrl: "https://shop.example/products/bottle" },
+    { assetId: "img-2222222222222222", alt: "Project planning workspace dashboard", pageTitle: "FlowDesk Teams", pageUrl: "https://flowdesk.example/teams" },
+  ];
+  const evidencePages = [
+    { pageTitle: "Trail Bottle", pageUrl: "https://shop.example/products/bottle", facts: [{ evidenceId: "fact-11111111111111", text: "A stainless steel bottle designed for hiking." }] },
+    { pageTitle: "FlowDesk Teams", pageUrl: "https://flowdesk.example/teams", facts: [{ evidenceId: "fact-22222222222222", text: "Teams manage project plans in a shared workspace." }] },
+  ];
+  const selected = selectSceneAssets([
+    { id: "scene-01", title: "Trail Bottle", visual: "Subject: hiker; Action: drinks from insulated bottle", evidenceIds: ["fact-11111111111111"] },
+    { id: "scene-02", title: "Team planning", visual: "Subject: project team; Action: reviews a planning workspace", evidenceIds: ["fact-22222222222222"] },
+    { id: "scene-03", title: "A real customer support call", visual: "Subject: support agent; Action: answers a customer", evidenceIds: [] },
+  ], assets, evidencePages);
+  assert.deepEqual(selected.map((scene) => scene.assetIds), [["img-1111111111111111"], ["img-2222222222222222"], []]);
+  assert.deepEqual(selected.map((scene) => scene.visualMode), ["source-image", "source-image", "generated-video"]);
+  const titleOnlyCard = selectSceneAssets(
+    [{ id: "scene-04", title: "Marine Survey Migration", visual: "Subject: survey team; Action: reviews a data migration", evidenceIds: ["fact-44444444444444"] }],
+    [{ assetId: "img-4444444444444444", source: "open-graph", alt: "", pageTitle: "Marine Survey Data Migration", pageUrl: "https://shop.example/services/migration" }],
+    [{ pageTitle: "Marine Survey Data Migration", pageUrl: "https://shop.example/services/migration", facts: [{ evidenceId: "fact-44444444444444", text: "Marine survey data migration service." }] }],
+  )[0];
+  assert.deepEqual(titleOnlyCard.assetIds, [], "a page title alone does not prove what an Open Graph image depicts");
+  assert.equal(titleOnlyCard.visualMode, "generated-video");
+});
+
+test("scene prompts specify a grounded subject, action, environment, motion, camera, and lighting", () => {
+  const prompt = buildSceneVideoPrompt({
+    title: "Warehouse fulfillment",
+    visual: "Subject: warehouse worker; Action: scans a packed order; Background: a real fulfillment workbench with labeled parcels; Movement: the worker lifts and scans one parcel; Camera: slow shoulder-height tracking move; Lighting/style: soft daylight and realistic documentary commercial photography",
+    evidenceIds: ["fact-33333333333333"],
+  }, {
+    evidencePages: [{ pageTitle: "Order fulfillment", facts: [{ evidenceId: "fact-33333333333333", text: "The service handles order fulfillment and packing." }] }],
+    referenceAsset: { alt: "Packing station", assetId: "img-3333333333333333" },
+  });
+  for (const phrase of ["main visual subject: warehouse worker", "action: scans a packed order", "background and environment: a real fulfillment workbench", "human or object movement: the worker lifts", "camera movement: slow shoulder-height", "lighting and visual style: soft daylight", "Use the approved image", "Exclude abstract geometry"]) {
+    assert.ok(prompt.includes(phrase), `expected prompt to include ${phrase}`);
+  }
+});
+
+test("scene prompt parser separates period-delimited storyboard fields without duplicating the full direction", () => {
+  const prompt = buildSceneVideoPrompt({
+    title: "Deck survey",
+    visual: "Subject: A surveyor on deck. Action: Records one tank reading. Background: A real ship deck in daylight. Movement: The surveyor turns from gauge to phone. Camera: A steady tracking shot. Lighting/style: Natural documentary footage.",
+    evidenceIds: [],
+  });
+  assert.match(prompt, /main visual subject: A surveyor on deck/);
+  assert.match(prompt, /action: Records one tank reading/);
+  assert.match(prompt, /background and environment: A real ship deck in daylight/);
+  assert.doesNotMatch(prompt, /action: Subject: A surveyor on deck/);
+  assert.match(prompt, /lighting and visual style: Natural documentary footage/);
+});
+
+test("visual relevance review sends representative images and parses a structured match", async () => {
+  let requestBody;
+  const result = await evaluateVisualRelevance({
+    scene: { title: "Trail Bottle", visual: "A hiker drinks from a steel water bottle." },
+    prompt: "A hiker drinks from a steel water bottle in a real trail setting.",
+    frames: ["cG5nLWZyYW1l"], baseUrl: "http://127.0.0.1:11434/", model: "local-vision-model", timeoutMs: 1000,
+    fetchImpl: async (url, options) => {
+      assert.equal(url, "http://127.0.0.1:11434/api/chat");
+      requestBody = JSON.parse(options.body);
+      return Response.json({ message: { content: JSON.stringify({ relevant: true, score: 0.91, observedSubject: "hiker holding bottle", reason: "The visible person and bottle match." }) } });
+    },
+  });
+  assert.equal(result.status, "evaluated");
+  assert.equal(result.relevant, true);
+  assert.equal(result.score, 0.91);
+  assert.equal(result.observedSubject, "hiker holding bottle");
+  assert.match(result.reason, /The visible person and bottle match/);
+  assert.deepEqual(result.frameChecks, [{ relevant: true, score: 0.91, observedSubject: "hiker holding bottle" }]);
+  assert.deepEqual(requestBody.messages[0].images, ["cG5nLWZyYW1l"]);
+  assert.match(requestBody.messages[0].content, /Assess only this single representative frame/);
+});
+
+test("visual relevance rejects a clip when any sampled frame is blank or mismatched", async () => {
+  const answers = [
+    { relevant: true, score: 0.95, observedSubject: "requested screen", reason: "The screen is visible." },
+    { relevant: false, score: 0.15, observedSubject: "black phone", reason: "The phone screen is blank." },
+    { relevant: false, score: 0.15, observedSubject: "black frame", reason: "No relevant content is visible." },
+    { relevant: false, score: 0.15, observedSubject: "black frame", reason: "No relevant content is visible." },
+  ];
+  const sentFrameCounts = [];
+  let callIndex = 0;
+  const result = await evaluateVisualRelevance({
+    scene: { title: "Calculation screen", visual: "Show the approved calculation screen throughout the clip." },
+    prompt: "Preserve the provided calculation-screen reference.",
+    frames: ["frame-1", "frame-2", "frame-3", "frame-4"],
+    baseUrl: "http://127.0.0.1:11434", model: "local-vision-model", timeoutMs: 1000,
+    fetchImpl: async (_url, options) => {
+      sentFrameCounts.push(JSON.parse(options.body).messages[0].images.length);
+      return Response.json({ message: { content: JSON.stringify(answers[callIndex++]) } });
+    },
+  });
+  assert.deepEqual(sentFrameCounts, [1, 1, 1, 1], "each temporal sample is judged independently");
+  assert.equal(result.status, "evaluated");
+  assert.equal(result.relevant, false);
+  assert.equal(result.frameChecks.filter((frame) => frame.relevant).length, 1);
+  assert.match(result.reason, /1\/4 sampled frames matched/);
+  assert.match(result.reason, /Frame 2: mismatch/);
+});
+
+test("visual relevance does not accept a mostly matching I2V clip with one corrupted screen frame", async () => {
+  const answers = [
+    { relevant: true, score: 0.95, observedSubject: "approved calculation screen", reason: "The approved screen matches." },
+    { relevant: true, score: 0.95, observedSubject: "approved calculation screen", reason: "The approved screen matches." },
+    { relevant: false, score: 0.45, observedSubject: "unrelated placeholder UI", reason: "The screen text and layout no longer match the reference." },
+    { relevant: true, score: 0.95, observedSubject: "approved calculation screen", reason: "The approved screen matches." },
+  ];
+  let callIndex = 0;
+  const result = await evaluateVisualRelevance({
+    scene: { title: "Calculation Review", visual: "Preserve the exact approved calculation-breakdown screen throughout." },
+    prompt: "Preserve the reference UI exactly.", frames: ["1", "2", "3", "4"],
+    baseUrl: "http://127.0.0.1:11434", model: "local-vision-model", timeoutMs: 1000,
+    fetchImpl: async () => Response.json({ message: { content: JSON.stringify(answers[callIndex++]) } }),
+  });
+  assert.equal(result.relevant, false, "one visibly corrupted screen frame must fail the clip-wide check");
+  assert.match(result.reason, /3\/4 sampled frames matched/);
+  assert.equal(result.frameChecks[2].relevant, false);
+});
+
+test("ComfyUI reference image upload is verified and connected to the I2V latent node", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "video-factory-comfy-upload-"));
+  const originalFetch = globalThis.fetch;
+  const events = [];
+  let submittedWorkflow;
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  try {
+    const referencePath = join(directory, "reference.png");
+    const outputPath = join(directory, "out.mp4");
+    await writeFile(referencePath, png);
+    globalThis.fetch = async (input, options = {}) => {
+      const url = new URL(input);
+      if (url.pathname === "/system_stats") return Response.json({ system: { comfyui_version: "test" } });
+      if (url.pathname.startsWith("/models/")) return Response.json(["wan2.2_ti2v_5B_fp16.safetensors", "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "wan2.2_vae.safetensors"]);
+      if (url.pathname.startsWith("/object_info/")) return Response.json({ [url.pathname.split("/").at(-1)]: {} });
+      if (url.pathname === "/upload/image") return Response.json({ name: "reference.png", subfolder: "" });
+      if (url.pathname === "/view" && url.searchParams.get("type") === "input") return new Response(png, { status: 200 });
+      if (url.pathname === "/prompt") {
+        submittedWorkflow = JSON.parse(options.body).prompt;
+        return Response.json({ prompt_id: "prompt-test" });
+      }
+      if (url.pathname === "/history/prompt-test") return Response.json({
+        "prompt-test": {
+          status: { completed: true, status_str: "success" },
+          outputs: { "11": { images: [{ filename: "out.mp4", subfolder: "video-factory", type: "output", metadata: { kind: "video" } }] } },
+        },
+      });
+      if (url.pathname === "/view") return new Response(Buffer.alloc(2048, 1), { status: 200 });
+      throw new Error(`Unexpected ComfyUI request: ${url.pathname}`);
+    };
+    const result = await generateWanVideoClip({
+      prompt: "A hiker drinks from the approved steel bottle on a forest trail.", referenceImagePath: referencePath, referenceImageMimeType: "image/png",
+      durationSeconds: 2, format: "landscape", seed: 42, filenamePrefix: "test/scene", outputPath,
+      env: { COMFYUI_BASE_URL: "https://comfy.example", COMFYUI_API_TOKEN: "test-only-token" },
+      onDiagnostic: (event) => events.push(event),
+    });
+    assert.equal(result.mode, "image-to-video");
+    assert.equal(submittedWorkflow["12"].inputs.image, "reference.png");
+    assert.deepEqual(submittedWorkflow["7"].inputs.start_image, ["12", 0]);
+    assert.equal(events.find((event) => event.type === "reference_upload_verified").verified, true);
+    assert.equal(events.find((event) => event.type === "workflow_ready").referenceConnected, true);
+    assert.ok(events.some((event) => event.type === "workflow_submitted" && event.promptId === "prompt-test"));
+    assert.ok(events.some((event) => event.type === "video_output_downloaded"));
+  } finally {
+    globalThis.fetch = originalFetch;
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test("Ollama defaults preserve the quality model and allow cold local inference", () => {
@@ -76,13 +400,20 @@ test("parses the exact no-bullet bold-label format from the failed model draft",
 });
 
 test("accepts structured scene data and reports exact missing fields", () => {
-  const valid = normalizeStructuredStoryboard({ scenes: [
+  const valid = normalizeStructuredStoryboard({ creativeStrategy: { companySummary: "A verified product.", targetAudience: "Project teams", selectedTopics: ["planning"], evidenceIds: ["fact-11111111111111"] }, scenes: [
     { title: "Start", durationSeconds: 6, onScreen: "Start here.", visual: "Simple shapes.", narration: "Start here." },
     { title: "Finish", durationSeconds: 9, onScreen: "Continue.", visual: "A closing card.", narration: "Continue." },
   ] }, { targetDurationSeconds: 15 });
   assert.equal(valid.totalDurationSeconds, 15);
+  assert.equal(valid.scenes[0].visualMode, "inspired-graphic");
+  assert.equal(valid.scenes[0].generationStrategy, "auto");
+  assert.equal(valid.creativeStrategy.companySummary, "A verified product.");
+  assert.equal(valid.scenes[0].graphicType, "orbit");
+  assert.match(valid.scenes[0].motionPreset, /ken-burns-in|pan-left|draw-on|kinetic-type/);
   assert.throws(() => normalizeStructuredStoryboard({ scenes: [{ title: "Broken", durationSeconds: 15, onScreen: "Copy", visual: "Only." }] }), /narration/);
   assert.throws(() => normalizeStructuredStoryboard({ scenes: valid.scenes }, { targetDurationSeconds: 30 }), /30s/);
+  const generated = normalizeStructuredStoryboard({ scenes: [{ title: "Shot", durationSeconds: 15, onScreen: "Show the idea", visual: "A slow camera move through a real forest.", narration: "The story begins.", visualMode: "generated-video" }] });
+  assert.equal(generated.scenes[0].visualMode, "generated-video");
 });
 
 test("calculates one bounded speed retry for narration near the scene limit", () => {
@@ -193,21 +524,66 @@ test("generic composition generation uses requested profile and project-owned me
     const alignedStoryboard = alignStoryboardToNarration({
       totalDurationSeconds: 15,
       projectName: "Neutral demo",
-      scenes: [{ id: "scene-01", title: "A title", startSeconds: 0, durationSeconds: 15, onScreen: "Start <here>", visual: "Use a neutral shape.", narration: "A line of narration." }],
+      scenes: [{ id: "scene-01", title: "A title", startSeconds: 0, durationSeconds: 15, onScreen: "Start <here>", visual: "Use the approved product image with a slow push-in.", visualMode: "source-image", assetIds: ["img-0123456789abcdef"], narration: "A line of narration." }],
     }, [18.5]);
     const composition = await writeComposition(directory, {
       ...alignedStoryboard,
-    }, "portrait");
+    }, "portrait", [{ assetId: "img-0123456789abcdef", relativePath: "../capture/assets/images/img-0123456789abcdef.png", alt: "Approved product screenshot" }]);
     const html = await readFile(join(directory, composition.file), "utf8");
     assert.equal(composition.width, 1080);
     assert.equal(composition.height, 1920);
     assert.equal(alignedStoryboard.totalDurationSeconds, 15.7);
     assert.match(html, /data-duration="15\.7"/);
-    assert.match(html, /Start &lt;here&gt;/);
-    assert.match(html, /\.\.\/audio\/narration\.wav/);
-    assert.match(html, /\.\.\/audio\/music-bed\.wav/);
+    assert.match(html, /Start<\/span> <span class="kinetic-word">&lt;here&gt;/);
+    assert.match(html, /Approved product screenshot/);
+    assert.match(html, /capture\/assets\/images\/img-0123456789abcdef\.png/);
+    assert.match(html, /mask-reveal|push-left|push-right|transition-zoom/);
+    assert.match(html, /graphic-svg/);
+    assert.match(html, /draw-path|kinetic-word/);
+    assert.match(html, /id="narration"[^>]+src="audio\/narration\.wav"/);
+    assert.match(html, /id="music-bed"[^>]+src="audio\/music-bed\.wav"/);
     assert.doesNotMatch(html, /A clean title card with a simple geometric pattern/);
     assert.doesNotMatch(html, /aibqs|Space BQS/i);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("generated video is a silent, timed root-level clip behind the approved scene copy", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "video-factory-comfy-composition-"));
+  try {
+    const composition = await writeComposition(directory, {
+      totalDurationSeconds: 3,
+      projectName: "AI footage test",
+      scenes: [{ id: "scene-01", title: "A title", startSeconds: 0, durationSeconds: 3, onScreen: "Start here", visual: "A cinematic macro shot.", visualMode: "generated-video", assetIds: [], narration: "A line." }],
+    }, "landscape", [], [{ sceneId: "scene-01", relativePath: "assets/generated/scene-01-r1-deadbeef.mp4", playbackRate: 0.75 }]);
+    const html = await readFile(join(directory, composition.file), "utf8");
+    const videoIndex = html.indexOf('<video id="generated-video-scene-01"');
+    const sceneIndex = html.indexOf('<section id="scene-01" class="clip scene scene-scene-01 mode-generated-video');
+    assert.ok(videoIndex >= 0 && videoIndex < sceneIndex, "generated clip should be a root sibling before the timed graphics scene");
+    assert.match(html, /class="clip generated-video-clip"[^>]*data-start="0" data-duration="3" data-media-start="0" data-playback-rate="0\.75"[^>]*muted playsinline/);
+    assert.match(html, /src="assets\/generated\/scene-01-r1-deadbeef\.mp4"/);
+    assert.match(html, /tl\.fromTo\("\.generated-video-frame-scene-01"/);
+    assert.match(html, /scene-shell copy-bottom/);
+    assert.match(html, /\.scene\.mode-generated-video\{z-index:1;background:transparent!important\}/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("composition refuses missing generated footage and generic inspired-graphic fallbacks", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "video-factory-visual-fallback-"));
+  const storyboardFor = (visualMode) => ({
+    totalDurationSeconds: 3,
+    scenes: [{ id: "scene-01", title: "A specific service", startSeconds: 0, durationSeconds: 3, onScreen: "See the service", visual: "Subject: a field surveyor; Action: reviews a survey", visualMode, assetIds: [], narration: "A line." }],
+  });
+  try {
+    await assert.rejects(() => writeComposition(directory, storyboardFor("generated-video"), "landscape"), /requires a reviewed and approved generated clip/);
+    await assert.rejects(() => writeComposition(directory, storyboardFor("inspired-graphic"), "landscape"), /generic inspired-graphic fallback/);
+    const composition = await writeComposition(directory, storyboardFor("kinetic-type"), "landscape");
+    const html = await readFile(join(directory, composition.file), "utf8");
+    assert.match(html, /mode-kinetic-type/);
+    assert.doesNotMatch(html, /<div class="visual-art art-/);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

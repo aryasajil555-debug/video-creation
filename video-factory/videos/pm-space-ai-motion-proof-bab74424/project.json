@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "pm-space-ai-motion-proof-bab74424",
+  "name": "PM Space AI · Motion Proof",
+  "brief": {
+    "url": "https://pmspace.ai/",
+    "prompt": "Create a cinematic promotional video explaining the website's AI construction management platform. Focus on source-backed capabilities: connects BIM, planning, scheduling, procurement and cost; its system-of-intelligence positioning; predictive delay insight; and regional data control and 24/7 support only if the reviewed pages substantiate each claim. Use succinct copy. Never add unsupported numbers, features, security claims, customers or outcomes. Visuals should show a mix of opt-in real website images and clearly illustrative animated diagrams, not fake product screenshots.",
+    "audience": "AEC owners, developers, project managers and construction teams",
+    "tone": "Clear and professional",
+    "durationSeconds": 30,
+    "formats": [
+      "landscape"
+    ]
+  },
+  "status": "complete",
+  "activeStage": "export",
+  "createdAt": "2026-12-11T08:49:46.006Z",
+  "updatedAt": "2026-12-11T09:09:25.098Z",
+  "stages": {
+    "brief": {
+      "status": "complete",
+      "message": "Brief saved locally.",
+      "updatedAt": "2026-12-11T08:49:46.006Z"
+    },
+    "capture": {
+      "status": "complete",
+      "message": "Website capture completed.",
+      "updatedAt": "2026-12-11T08:50:01.191Z",
+      "path": "pm-space-ai-motion-proof-bab74424/capture"
+    },
+    "source_review": {
+      "status": "complete",
+      "message": "You reviewed the captured page text.",
+      "updatedAt": "2026-12-11T08:50:23.077Z"
+    },
+    "storyboard": {
+      "status": "complete",
+      "message": "Revision 3 approved.",
+      "updatedAt": "2026-12-11T08:55:15.208Z"
+    },
+    "approval": {
+      "status": "complete",
+      "message": "Revision 3 approved.",
+      "updatedAt": "2026-12-11T08:55:15.208Z"
+    },
+    "media": {
+      "status": "complete",
+      "message": "Narration, timed captions, and an original ambient bed are ready. Scene timing was aligned to narration; final runtime is 18.63 seconds.",
+      "updatedAt": "2026-12-11T08:55:47.217Z",
+      "narration": "audio/narration.wav",
+      "srt": "audio/captions.srt",
+      "vtt": "audio/captions.vtt",
+      "music": "audio/music-bed.wav",
+      "timeline": "audio/timeline.json",
+      "originalDurationSeconds": 30,
+      "alignedDurationSeconds": 18.633333333333333,
+      "adjustedScenes": [
+        "scene-01",
+        "scene-02",
+        "scene-03",
+        "scene-04",
+        "scene-05"
+      ]
+    },
+    "render": {
+      "status": "complete",
+      "message": "Rendered 1 video format.",
+      "updatedAt": "2026-12-11T09:09:25.098Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/pm-space-ai-motion-proof-bab74424-landscape.mp4",
+          "sizeBytes": 3409783,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 18.7,
+          "hasAudio": true
+        }
+      ]
+    },
+    "quality": {
+      "status": "complete",
+      "message": "Output files exist and pass duration, dimensions, and audio-stream checks.",
+      "updatedAt": "2026-12-11T09:09:25.098Z"
+    },
+    "export": {
+      "status": "complete",
+      "message": "Preview and download your generated video files.",
+      "updatedAt": "2026-12-11T09:09:25.098Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/pm-space-ai-motion-proof-bab74424-landscape.mp4",
+          "sizeBytes": 3409783,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 18.7,
+          "hasAudio": true
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/pm-space-ai-motion-proof-bab74424-landscape.mp4",
+      "sizeBytes": 3409783,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 18.7,
+      "hasAudio": true
+    }
+  ],
+  "storyboardRevision": 3,
+  "approvedRevision": 3,
+  "selectedAssetIds": [
+    "img-35801ae0593e2835",
+    "img-7fa7252e660a5dcd",
+    "img-2220013051d22107"
+  ]
+}
