@@ -14,9 +14,9 @@ export async function POST(request, context) {
   if (!isProjectId(id)) return NextResponse.json({ error: "Project not found." }, { status: 404 });
   try {
     const result = await startProjectJob(id, "clips");
-    return NextResponse.json({ ok: true, ...result, message: "ComfyUI clip generation started. You can review each result before rendering." }, { status: 202 });
+    return NextResponse.json({ ok: true, ...result, message: "AI clip generation started. You can review each result before rendering." }, { status: 202 });
   } catch (error) {
-    return NextResponse.json({ error: error.message || "Could not start ComfyUI clip generation." }, { status: error.status || 400 });
+    return NextResponse.json({ error: error.message || "Could not start AI clip generation." }, { status: error.status || 400 });
   }
 }
 

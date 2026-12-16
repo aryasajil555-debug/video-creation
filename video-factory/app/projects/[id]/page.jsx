@@ -134,7 +134,7 @@ function getGuidance(project, storyboard) {
       tone: "action",
       badge: "YOUR TURN · AI FOOTAGE",
       title: "Review the generated scene clips",
-      detail: "Preview each ComfyUI clip, choose which ones belong in the final video, then approve your selection.",
+      detail: "Preview each generated clip, choose which ones belong in the final video, then approve your selection.",
       target: "step-footage",
       cta: "Review AI Clips ↓",
       pct: null,
@@ -144,9 +144,9 @@ function getGuidance(project, storyboard) {
   if (project.stages.media.status === "complete" && generatedScenes && ["ready", "failed"].includes(project.stages.footage?.status)) {
     return {
       tone: "action",
-      badge: "NEXT · LOCAL COMFYUI",
+      badge: "NEXT · AI VIDEO",
       title: "Generate the approved AI video shots",
-      detail: "ComfyUI will make silent Wan 2.2 clips for the storyboard scenes marked as AI-generated footage.",
+      detail: "Generate silent video clips for the storyboard scenes marked as AI-generated footage.",
       target: "step-footage",
       cta: "Go to AI Clips ↓",
       pct: null,
@@ -734,7 +734,7 @@ export default function ProjectWorkspace({ params }) {
                       <label>Visual source
                         <select value={scene.visualMode === "inspired-graphic" ? "generated-video" : scene.visualMode || "generated-video"} onChange={(event) => changeVisualMode(index, event.target.value)}>
                           <option value="source-image">Use approved website image</option>
-                          <option value="generated-video">Generate AI video with local ComfyUI</option>
+                          <option value="generated-video">Generate AI video clip</option>
                           <option value="kinetic-type">Kinetic typography</option>
                           <option value="data-visualization">Animated diagram</option>
                         </select>
@@ -799,7 +799,7 @@ export default function ProjectWorkspace({ params }) {
                 <div>
                   <p className="eyebrow">STEP 05 · AUDIO</p>
                   <h2>{project.stages.media.status === "complete" ? "Narration and Captions Are Ready" : "Prepare Voice and Captions"}</h2>
-                  <p className="card-description">Creates voiceover for every scene, timed captions, and subtle background music.{generatedScenesRequired ? " Scenes explicitly marked for local ComfyUI generation will be generated after audio, then paused for clip review." : ""}</p>
+                  <p className="card-description">Creates voiceover for every scene, timed captions, and subtle background music.{generatedScenesRequired ? " Scenes marked for AI video will generate clips after audio, then pause for clip review." : ""}</p>
                 </div>
                 <span className={`stage-state state-${project.stages.media.status}`}>{project.stages.media.status.replaceAll("_", " ")}</span>
               </div>
@@ -832,15 +832,15 @@ export default function ProjectWorkspace({ params }) {
             <section id="step-footage" className={`workspace-card next-work-card ${project.activeStage === "footage" ? "workspace-card-active" : ""}`}>
               <div className="section-title-row">
                 <div>
-                  <p className="eyebrow">STEP 06 · LOCAL AI VIDEO</p>
+                  <p className="eyebrow">STEP 06 · AI VIDEO</p>
                   <h2>{project.stages.footage.status === "needs_review" ? "Review Generated Clips" : project.stages.footage.status === "complete" ? "AI Clip Selection Approved" : "Generate AI Scene Clips"}</h2>
-                  <p className="card-description">ComfyUI creates original scene footage from the approved, text-grounded storyboard. When an explicitly configured SDXL checkpoint is installed, an original keyframe is generated and animated with Wan 2.2 I2V; otherwise the verified Wan T2V workflow is used. Website images remain optional references. Clips are silent; approved narration, captions, and music stay synchronized.</p>
+                  <p className="card-description">Creates original scene footage from your approved storyboard. Selected website images can be used as visual references when matched to a scene. Generated clips stay silent so your voiceover, captions, and music remain synchronized.</p>
                 </div>
                 <span className={`stage-state state-${project.stages.footage.status}`}>{project.stages.footage.status.replaceAll("_", " ")}</span>
               </div>
               {project.stages.footage.status === "failed" && <div className="error-inline">{project.stages.footage.message}</div>}
-              {project.stages.footage.status === "running" && <StageProgressBox stage={project.stages.footage} fallbackLabel="Generating clips with ComfyUI…" />}
-                  {project.stages.footage.status === "ready" && <p className="approval-flow-note">Scene-specific AI video prompts use reviewed website evidence and only the reference image matched to that scene. ComfyUI generation is explicit and each clip must pass relevance review before rendering.</p>}
+              {project.stages.footage.status === "running" && <StageProgressBox stage={project.stages.footage} fallbackLabel="Generating AI clips…" />}
+                  {project.stages.footage.status === "ready" && <p className="approval-flow-note">Scene-specific AI video prompts use reviewed website evidence and only the reference image matched to that scene. Each clip must pass quality and relevance review before rendering.</p>}
               {project.stages.footage.status === "needs_review" && (
                 <>
                   <p className="approval-flow-note">Preview every generated shot. Each candidate is checked for framewise relevance and real temporal motion; failed or unavailable checks cannot be approved. Retry failed scenes or revise the storyboard before rendering.</p>

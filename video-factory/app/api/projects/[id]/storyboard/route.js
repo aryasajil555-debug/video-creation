@@ -60,7 +60,7 @@ export async function POST(request, context) {
     activeDrafts.add(id);
     project.status = "running";
     project.activeStage = "storyboard";
-    project.stages.storyboard = stageState("running", `Loading ${ollama.model} and drafting the storyboard. A cold start can take several minutes when the GPU is busy; this run allows up to ${Math.round(ollama.timeoutMs / 60_000)} minutes.`);
+    project.stages.storyboard = stageState("running", `Drafting the storyboard from your reviewed source. A cold start can take several minutes when the GPU is busy; this run allows up to ${Math.round(ollama.timeoutMs / 60_000)} minutes.`);
     project.approvedRevision = null;
     project.stages.approval = stageState("waiting", "A new draft is being generated; approval will be required again.");
     project.stages.media = stageState("waiting", "Waiting for storyboard approval.");
@@ -153,7 +153,7 @@ export async function POST(request, context) {
         }
       } else {
         current.status = "failed";
-        current.stages.storyboard = stageState("failed", output.trim() || `Storyboard generation stopped (${signal ?? code}). Check that Ollama is running and the configured model is available.`);
+        current.stages.storyboard = stageState("failed", output.trim() || `Storyboard generation stopped (${signal ?? code}). Check that the storyboard service is running and available.`);
       }
       await saveProject(current).catch(() => {});
     });

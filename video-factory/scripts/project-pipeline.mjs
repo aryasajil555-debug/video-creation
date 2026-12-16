@@ -6,7 +6,9 @@ import { mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, writeFil
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { generateComfyImage, generateWanVideoClip, getComfyImageGenerationCapability, getWanVideoSettings } from "../lib/comfyui.mjs";
+import { generateSoundDesignBed } from "../lib/audio-design.mjs";
+import { generateComfyImage, generateVideoClip, getComfyImageGenerationCapability, getVideoProviderConfig, getVideoSettings } from "../lib/comfyui.mjs";
+import { writeMotionComposition } from "../lib/motion-composition.mjs";
 import { buildSceneImagePrompt, buildSceneVideoPrompt, evaluateVisualRelevance, passesVisualQualityGate, rankSceneAssets } from "../lib/visual-relevance.mjs";
 import { getOllamaConfig } from "../lib/ollama-config.mjs";
 import { projectDirectory, readProject, resolveNpx, saveProject, stageState } from "../lib/projects.mjs";
@@ -164,107 +166,7 @@ async function synthesizeScene(scene, output, speed, onOutput = () => {}) {
   return Number(probe.trim());
 }
 
-const MOTIONS = new Set(["ken-burns-in", "ken-burns-out", "pan-left", "pan-right", "parallax", "draw-on", "kinetic-type", "orbit"]);
-const LAYOUTS = new Set(["full-bleed", "split-left", "split-right", "editorial", "centered"]);
-const TRANSITIONS = new Set(["cut", "push-left", "push-right", "zoom", "mask-reveal"]);
-const GRAPHICS = new Set(["network", "timeline", "workflow", "radial", "bars", "orbit"]);
-
-export async function writeComposition(directory, storyboard, format, approvedAssets = [], generatedVideos = []) {
-  const profiles = {
-    landscape: { width: 1920, height: 1080, fontSize: 82, smallSize: 18, padding: 104 },
-    portrait: { width: 1080, height: 1920, fontSize: 76, smallSize: 20, padding: 72 },
-    square: { width: 1080, height: 1080, fontSize: 70, smallSize: 17, padding: 76 },
-  };
-  const profile = profiles[format];
-  if (!profile) throw new Error(`Unsupported video format: ${format}`);
-  const total = storyboard.totalDurationSeconds;
-  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-  const assets = new Map(approvedAssets.map((asset) => [asset.assetId, asset]));
-  const generatedByScene = new Map(generatedVideos.map((clip) => [clip.sceneId, clip]));
-  const graphicSvg = (type, index) => {
-    const id = `g${index}`;
-    const common = `fill="none" stroke="url(#${id})" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
-    const content = {
-      network: `<path class="draw-path" ${common} d="M120 210 270 130 420 230 570 120 720 210 870 115 1020 230"/><path class="draw-path" ${common} d="M270 130 330 390 570 120 610 400 870 115 910 380"/><g fill="#f2f5ff"><circle cx="120" cy="210" r="9"/><circle cx="270" cy="130" r="9"/><circle cx="420" cy="230" r="9"/><circle cx="570" cy="120" r="9"/><circle cx="720" cy="210" r="9"/><circle cx="870" cy="115" r="9"/><circle cx="1020" cy="230" r="9"/><circle cx="330" cy="390" r="7"/><circle cx="610" cy="400" r="7"/><circle cx="910" cy="380" r="7"/></g>`,
-      timeline: `<path class="draw-path" ${common} d="M90 390H1040"/><path class="draw-path" ${common} d="M160 345V230H360V345M420 345V170H620V345M680 345V110H880V345"/><circle class="graphic-pulse" cx="890" cy="110" r="18" fill="#ff5269"/>`,
-      workflow: `<path class="draw-path" ${common} d="M180 250H430M560 250H810M310 275V390H690V275"/><rect class="graphic-node" x="90" y="170" width="190" height="150" rx="24"/><rect class="graphic-node" x="430" y="170" width="190" height="150" rx="24"/><rect class="graphic-node" x="770" y="170" width="190" height="150" rx="24"/><path class="draw-path" ${common} d="M310 390H690"/>`,
-      radial: `<circle class="radial-ring" cx="560" cy="260" r="90" ${common}/><circle class="radial-ring" cx="560" cy="260" r="165" ${common}/><circle class="radial-ring" cx="560" cy="260" r="245" ${common}/><circle class="graphic-pulse" cx="560" cy="260" r="24" fill="#ff5269"/>`,
-      bars: `<path class="draw-path" ${common} d="M120 410H1020M180 400V300H330V400M410 400V215H560V400M640 400V130H790V400M870 400V205H1000V400"/>`,
-      orbit: `<ellipse class="orbit-line" cx="560" cy="260" rx="330" ry="120" ${common}/><ellipse class="orbit-line" cx="560" cy="260" rx="330" ry="120" ${common} transform="rotate(58 560 260)"/><ellipse class="orbit-line" cx="560" cy="260" rx="330" ry="120" ${common} transform="rotate(-58 560 260)"/><circle class="graphic-pulse" cx="560" cy="260" r="25" fill="#ff5269"/>`,
-    }[type] || "";
-    return `<svg class="graphic-svg" viewBox="0 0 1120 520" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff5368"/><stop offset="1" stop-color="#9f9bff"/></linearGradient></defs>${content}</svg>`;
-  };
-  const words = (value) => String(value ?? "").trim().split(/\s+/).filter(Boolean).map((word) => `<span class="kinetic-word">${esc(word)}</span>`).join(" ");
-  const scenes = storyboard.scenes.map((rawScene, index) => {
-    const scene = {
-      ...rawScene,
-      visualMode: rawScene.visualMode || "inspired-graphic",
-      motionPreset: MOTIONS.has(rawScene.motionPreset) ? rawScene.motionPreset : ["ken-burns-in", "pan-left", "draw-on", "kinetic-type"][index % 4],
-      layoutPreset: LAYOUTS.has(rawScene.layoutPreset) ? rawScene.layoutPreset : ["full-bleed", "split-right", "split-left", "editorial", "centered"][index % 5],
-      transition: TRANSITIONS.has(rawScene.transition) ? rawScene.transition : ["mask-reveal", "push-left", "zoom", "push-right", "cut"][index % 5],
-      graphicType: GRAPHICS.has(rawScene.graphicType) ? rawScene.graphicType : ["orbit", "network", "timeline", "workflow", "radial"][index % 5],
-    };
-    const sceneAssets = scene.visualMode === "source-image" ? (scene.assetIds || []).map((assetId) => assets.get(assetId)).filter(Boolean).slice(0, 2) : [];
-    const hasSourceImage = sceneAssets.length > 0;
-    const candidateVideo = generatedByScene.get(scene.id);
-    const hasGeneratedVideo = scene.visualMode === "generated-video" && /^assets\/generated\/[a-zA-Z0-9._-]+\.mp4$/.test(candidateVideo?.relativePath || "");
-    if (scene.visualMode === "source-image" && !hasSourceImage) throw new Error(`Scene ${scene.title} requires its approved, relevant website image; none is available.`);
-    if (scene.visualMode === "generated-video" && !hasGeneratedVideo) throw new Error(`Scene ${scene.title} requires a reviewed and approved generated clip; refusing to substitute generic graphics.`);
-    if (scene.visualMode === "inspired-graphic" && !hasSourceImage) throw new Error(`Scene ${scene.title} still uses a generic inspired-graphic fallback. Add a matched website image, choose generated video, or explicitly create a data visualization.`);
-    const mode = hasGeneratedVideo ? "generated-video" : hasSourceImage ? "source-image" : scene.visualMode === "kinetic-type" ? "kinetic-type" : scene.visualMode === "data-visualization" ? "data-visualization" : "inspired-graphic";
-    const layout = hasSourceImage && scene.layoutPreset === "full-bleed" ? (index % 2 ? "split-right" : "split-left") : scene.layoutPreset;
-    const images = sceneAssets.map((asset, assetIndex) => `<img class="visual-image image-layer image-layer-${assetIndex + 1}" src="${esc(asset.relativePath)}" alt="${esc(asset.alt || "Approved website image")}" data-layer="${assetIndex}"/>`).join("");
-    const visual = hasGeneratedVideo
-      ? ""
-      : hasSourceImage
-      ? `<div class="visual-media">${images}<div class="visual-sheen"></div></div>`
-      : scene.visualMode === "kinetic-type"
-        ? ""
-        : `<div class="visual-art art-${esc(scene.graphicType)}">${graphicSvg(scene.graphicType, index)}<div class="art-grid"></div><div class="art-orb"></div>${Array.from({ length: 10 }, (_, particle) => `<i class="particle" style="--px:${(particle * 37 + index * 19) % 97}%;--py:${(particle * 53 + index * 13) % 91}%;--delay:${(particle % 5) * 0.17}s"></i>`).join("")}</div>`;
-    const copy = layout === "centered" ? "copy-centered" : layout === "split-left" ? "copy-right" : layout === "split-right" ? "copy-left" : layout === "editorial" ? "copy-editorial" : "copy-bottom";
-    return `
-    <section id="${esc(scene.id)}" class="clip scene scene-${esc(scene.id)} mode-${mode} layout-${esc(layout)} motion-${esc(scene.motionPreset)} transition-${esc(scene.transition)}" data-start="${scene.startSeconds}" data-duration="${scene.durationSeconds}" data-track-index="${scene.id.replace(/\D/g, "")}">
-      ${visual}
-      <div class="visual-vignette"></div><div class="visual-grain"></div>
-      <div class="scene-shell ${copy}">
-        <p class="scene-index"><span>${String(index + 1).padStart(2, "0")}</span><i></i><span>${String(storyboard.scenes.length).padStart(2, "0")}</span></p>
-        <p class="scene-kicker">${esc(scene.title)}</p>
-        <h1>${words(scene.onScreen)}</h1>
-        <div class="scene-footer"><span>${esc(storyboard.projectName || "VIDEO STORY")}</span><span>${mode === "source-image" ? "SOURCE VISUAL" : mode === "generated-video" ? "AI-GENERATED VIDEO" : "MOTION STUDY"}</span></div>
-      </div>
-      <div class="transition-shape" aria-hidden="true"></div>
-    </section>`;
-  }).join("\n");
-  const generatedVideoTracks = storyboard.scenes.flatMap((scene) => {
-    const clip = generatedByScene.get(scene.id);
-    if (!clip || !/^assets\/generated\/[a-zA-Z0-9._-]+\.mp4$/.test(clip.relativePath || "")) return [];
-    const playbackRate = Number.isFinite(clip.playbackRate) ? Math.max(0.1, Math.min(10, clip.playbackRate)) : 1;
-    return [`<div class="generated-video-frame generated-video-frame-${esc(scene.id)}"><video id="generated-video-${esc(scene.id)}" class="clip generated-video-clip" data-start="${scene.startSeconds}" data-duration="${scene.durationSeconds}" data-media-start="0" data-playback-rate="${playbackRate}" data-track-index="0" muted playsinline preload="auto" src="${esc(clip.relativePath)}"></video></div>`];
-  }).join("\n");
-  const generatedVideoMotion = generatedVideos.flatMap((clip) => {
-    const scene = storyboard.scenes.find((item) => item.id === clip.sceneId);
-    if (!scene || !generatedByScene.has(scene.id)) return [];
-    const selector = `.generated-video-frame-${esc(scene.id)}`;
-    return [`tl.fromTo("${selector}",{scale:1.025,xPercent:-1},{scale:1.085,xPercent:1,duration:${scene.durationSeconds},ease:"none"},${scene.startSeconds});`];
-  }).join("");
-  let template = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=${profile.width},height=${profile.height}"><script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><style>
-    *{box-sizing:border-box}html,body{width:${profile.width}px;height:${profile.height}px;margin:0;overflow:hidden;background:#08070b;color:#fff;font-family:Inter,Arial,sans-serif}#root{position:relative;width:${profile.width}px;height:${profile.height}px;overflow:hidden;background:#08070b}.scene{--pad:${profile.padding}px;--scene-accent:#ff5368;position:absolute;inset:0;width:${profile.width}px;height:${profile.height}px;padding:var(--pad);overflow:hidden;background:radial-gradient(ellipse at 74% 20%,#3b286a99,transparent 48%),linear-gradient(135deg,#100b18,#1a0e22 54%,#08070b);opacity:0;isolation:isolate}.scene:nth-of-type(4n+2){--scene-accent:#8f8bff;background:radial-gradient(ellipse at 24% 22%,#29275d99,transparent 48%),linear-gradient(125deg,#0b0d1b,#17142b 56%,#09070c)}.scene:nth-of-type(4n+3){--scene-accent:#6de0d0;background:radial-gradient(ellipse at 75% 78%,#134f5099,transparent 48%),linear-gradient(135deg,#081616,#102627 58%,#070b0d)}.scene:nth-of-type(4n){--scene-accent:#ffc276;background:radial-gradient(ellipse at 18% 82%,#4f2c2199,transparent 48%),linear-gradient(135deg,#1c100e,#291616 56%,#090707)}.visual-media,.visual-art{position:absolute;inset:-3%;overflow:hidden;z-index:-3}.visual-image{position:absolute;width:100%;height:100%;object-fit:cover;filter:saturate(.88) contrast(1.05);transform:scale(1.12);will-change:transform}.image-layer-2{opacity:.42;mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent 25%,#000 85%)}.visual-sheen{position:absolute;inset:0;background:linear-gradient(110deg,#09070a8c 0%,#09070a20 55%,#09070a66 100%);mix-blend-mode:multiply}.visual-vignette{position:absolute;inset:0;z-index:-2;background:linear-gradient(0deg,#070609eb 0%,#070609bf 28%,transparent 72%),linear-gradient(90deg,#09070a66,transparent 52%,#09070a33);pointer-events:none}.visual-grain{position:absolute;inset:0;z-index:2;opacity:.1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.23'/%3E%3C/svg%3E")}.visual-art{background:radial-gradient(ellipse at 50% 50%,#ffffff12,transparent 62%)}.art-grid{position:absolute;inset:0;opacity:.22;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:70px 70px;mask-image:radial-gradient(ellipse,#000,transparent 72%)}.graphic-svg{position:absolute;inset:10% 5%;width:90%;height:80%;overflow:visible;opacity:.86;will-change:transform}.draw-path{stroke-dasharray:1800;stroke-dashoffset:1800}.graphic-node{fill:#fff0;stroke:#ffffff55;stroke-width:2}.graphic-pulse{filter:drop-shadow(0 0 20px var(--scene-accent))}.radial-ring,.orbit-line{transform-box:fill-box;transform-origin:center;opacity:.6}.art-orb{position:absolute;width:35vw;height:35vw;max-width:740px;max-height:740px;right:8%;top:12%;border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 50px #ffffff08,0 0 0 110px #ffffff04;will-change:transform}.particle{position:absolute;left:var(--px);top:var(--py);width:4px;height:4px;border-radius:50%;background:var(--scene-accent);box-shadow:0 0 18px var(--scene-accent);opacity:.45}.motion-accent{position:absolute;z-index:1;right:var(--pad);top:var(--pad);display:flex;gap:8px;align-items:center}.motion-accent span{width:7px;height:7px;border-radius:50%;background:var(--scene-accent);box-shadow:0 0 16px var(--scene-accent);opacity:.8}.motion-accent span:nth-child(2){width:34px;height:1px;border-radius:0}.scene-shell{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;min-height:100%;padding-bottom:220px;max-width:${format === "landscape" ? "1280px" : "900px"};will-change:transform,opacity}.copy-right{margin-left:auto;margin-right:0;max-width:40%;}.copy-left{margin-left:0;margin-right:auto;max-width:40%;}.copy-centered{max-width:1050px;margin:auto;text-align:center;align-items:center;justify-content:center}.copy-editorial{max-width:70%;justify-content:center}.copy-bottom{max-width:74%;justify-content:center}.scene-index{display:flex;align-items:center;gap:13px;margin:0 0 25px;color:#ffffffa8;font:600 ${profile.smallSize}px ui-monospace,monospace;letter-spacing:.12em}.scene-index i{width:66px;height:1px;background:var(--scene-accent);box-shadow:0 0 12px var(--scene-accent)}.scene-kicker{margin:0 0 16px;color:var(--scene-accent);font:650 ${profile.smallSize}px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}.scene h1{max-width:1180px;margin:0;color:#fff;font-size:${profile.fontSize}px;line-height:1.02;font-weight:720;letter-spacing:-.06em;text-shadow:0 8px 55px #0009}.kinetic-word{display:inline-block;will-change:transform,opacity}.scene-footer{position:absolute;right:var(--pad);top:var(--pad);left:auto;display:flex;justify-content:flex-end;align-items:center;gap:18px;padding:8px 12px;border:1px solid #ffffff26;border-radius:99px;background:#09070a75;color:#ffffffb8;font:10px ui-monospace,monospace;letter-spacing:.16em}.transition-shape{position:absolute;z-index:5;inset:0;background:var(--scene-accent);transform:scaleX(0);transform-origin:left;pointer-events:none;mix-blend-mode:screen}.transition-push-left .scene-shell{transform:translateX(7%)}.transition-push-right .scene-shell{transform:translateX(-7%)}.layout-split-left .visual-media,.layout-split-left .visual-art{clip-path:polygon(0 0,58% 0,58% 100%,0 100%)}.layout-split-right .visual-media,.layout-split-right .visual-art{clip-path:polygon(42% 0,100% 0,100% 100%,42% 100%)}.layout-editorial .scene-kicker{font-size:${profile.smallSize * 1.2}px}.layout-centered .scene-index{justify-content:center}.layout-centered .scene-footer{text-align:left}.scene:nth-of-type(1) .visual-vignette{background:linear-gradient(0deg,#070609eb 0%,#070609bf 28%,transparent 72%),radial-gradient(ellipse at 70% 30%,transparent,#09070a55 90%)}
-  </style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${profile.width}" data-height="${profile.height}" data-fps="30">${scenes}<audio class="clip" data-start="0" data-duration="${total}" data-volume="1" src="../audio/narration.wav"></audio><audio class="clip" data-start="0" data-duration="${total}" data-volume="0.13" src="../audio/music-bed.wav"></audio></div><script>window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});${storyboard.scenes.map((raw,index)=>{const s={...raw,motionPreset:raw.visualMode==="generated-video"?"none":MOTIONS.has(raw.motionPreset)?raw.motionPreset:["ken-burns-in","pan-left","draw-on","kinetic-type"][index%4],transition:TRANSITIONS.has(raw.transition)?raw.transition:["mask-reveal","push-left","zoom","push-right","cut"][index%5]};const cls=`.scene-${esc(s.id)}`;const start=s.startSeconds;const d=Math.min(.95,Math.max(.3,s.durationSeconds*.24));const image=cls+" .visual-image";const shell=cls+" .scene-shell";const words=cls+" .kinetic-word";const paths=cls+" .draw-path";const particles=cls+" .particle";let motion="";if(s.visualMode==="generated-video")motion="";else if(s.visualMode==="source-image"&&s.motionPreset==="ken-burns-out")motion=`tl.fromTo("${image}",{scale:1.32,xPercent:2,yPercent:0},{scale:1.08,xPercent:-2,yPercent:-2,duration:${s.durationSeconds},ease:"none"},${start});`;else if(s.visualMode==="source-image"&&s.motionPreset==="pan-left")motion=`tl.fromTo("${image}",{scale:1.16,xPercent:6},{scale:1.18,xPercent:-6,duration:${s.durationSeconds},ease:"none"},${start});`;else if(s.visualMode==="source-image"&&s.motionPreset==="pan-right")motion=`tl.fromTo("${image}",{scale:1.18,xPercent:-6},{scale:1.16,xPercent:6,duration:${s.durationSeconds},ease:"none"},${start});`;else if(s.visualMode==="source-image"&&s.motionPreset==="parallax")motion=`tl.fromTo("${image}",{scale:1.15,xPercent:4,yPercent:2},{scale:1.27,xPercent:-4,yPercent:-2,duration:${s.durationSeconds},ease:"none"},${start});`;else if(s.visualMode==="source-image"&&s.motionPreset==="orbit")motion=`tl.to("${image}",{scale:1.2,xPercent:3,duration:${s.durationSeconds},ease:"none"},${start});`;else if(s.visualMode==="source-image")motion=`tl.fromTo("${image}",{scale:1.1,xPercent:0},{scale:1.2,xPercent:${index%2?3:-3},duration:${s.durationSeconds},ease:"none"},${start});`;else if(s.visualMode==="kinetic-type"||s.motionPreset==="kinetic-type")motion=`tl.fromTo("${words}",{y:48,opacity:0,rotateX:-22},{y:0,opacity:1,rotateX:0,stagger:.035,duration:${d},ease:"power3.out"},${start+.18});tl.to("${cls} .graphic-svg",{scale:1.08,x:24,rotation:1.5,duration:${s.durationSeconds},ease:"none"},${start});`;else if(s.motionPreset==="orbit")motion=`tl.to("${cls} .art-orb",{rotation:28,scale:1.08,duration:${s.durationSeconds},ease:"none"},${start});tl.to("${cls} .orbit-line",{rotation:24,transformOrigin:"center",stagger:.15,duration:${s.durationSeconds},ease:"none"},${start});`;else motion=`tl.to("${paths}",{strokeDashoffset:0,stagger:.08,duration:${d},ease:"power2.out"},${start+.15});tl.to("${cls} .graphic-svg",{scale:1.08,x:24,rotation:1.5,duration:${s.durationSeconds},ease:"none"},${start});tl.to("${cls} .art-orb",{x:-26,y:18,scale:1.08,duration:${s.durationSeconds},ease:"sine.inOut"},${start});`;const shellMotion=s.transition==="push-left"?`x:90`:(s.transition==="push-right"?`x:-90`:`y:26`);const transition=s.transition==="mask-reveal"?`tl.fromTo("${cls}",{clipPath:"inset(0 0 0 100%)"},{clipPath:"inset(0 0 0 0%)",duration:${d},ease:"power3.inOut"},${start});`:s.transition==="zoom"?`tl.fromTo("${cls}",{scale:1.12},{scale:1,duration:${d},ease:"power3.out"},${start});`:"";return `tl.set("${cls}",{opacity:1},${start});tl.fromTo("${shell}",{opacity:0,${shellMotion}},{opacity:1,x:0,y:0,duration:${d},ease:"power3.out"},${start});tl.fromTo("${particles}",{y:24,opacity:.15},{y:-45,opacity:.9,stagger:.06,duration:${s.durationSeconds*.72},ease:"sine.inOut"},${start});${transition}${motion}`}).join("")}window.__timelines.main=tl;tl.seek(0);</script></body></html>`;
-  const output = join(directory, "compositions", `${format}.html`);
-    template = template.replace(`data-fps="30">${scenes}`, `data-fps="30">${generatedVideoTracks}${scenes}`);
-    template = template.replace(`<audio class="clip" data-start="0" data-duration="${total}" data-volume="1" src="../audio/narration.wav">`, `<audio id="narration" class="clip" data-start="0" data-duration="${total}" data-volume="1" src="audio/narration.wav">`);
-    template = template.replace(`<audio class="clip" data-start="0" data-duration="${total}" data-volume="0.13" src="../audio/music-bed.wav">`, `<audio id="music-bed" class="clip" data-start="0" data-duration="${total}" data-volume="0.13" src="audio/music-bed.wav">`);
-    template = template.replace('const tl=gsap.timeline({paused:true});', `const tl=gsap.timeline({paused:true});${generatedVideoMotion}`);
-    for (const scene of storyboard.scenes.filter((item) => item.visualMode === "generated-video" && generatedByScene.has(item.id))) {
-      const selector = `.scene-${esc(scene.id)} .particle`;
-      const particleTween = `tl.fromTo("${selector}",{y:24,opacity:.15},{y:-45,opacity:.9,stagger:.06,duration:${scene.durationSeconds * 0.72},ease:"sine.inOut"},${scene.startSeconds});`;
-      template = template.replace(particleTween, "");
-    }
-    template = template.replace("</style></head>", ".scene-shell.mode-source-image.copy-right{margin-left:58%;margin-right:0;width:38%;max-width:38%}.scene-shell.mode-source-image.copy-left{margin-left:0;margin-right:58%;width:38%;max-width:38%}.generated-video-frame{position:absolute;inset:-4%;z-index:0;overflow:hidden;pointer-events:none}.generated-video-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.scene.mode-generated-video{z-index:1;background:transparent!important}</style></head>");
-  await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, template);
-  return { file: relative(directory, output), ...profile };
-}
+export const writeComposition = writeMotionComposition;
 
 export async function mediaJob(id) {
   const directory = projectDirectory(id);
@@ -331,14 +233,13 @@ export async function mediaJob(id) {
   await stat(srtPath);
   const musicPath = join(audioDir, "music-bed.wav");
   const duration = alignedStoryboard.totalDurationSeconds;
-  await run("ffmpeg", [
-    "-hide_banner", "-y",
-    "-f", "lavfi", "-i", `sine=frequency=110:sample_rate=24000:duration=${duration}`,
-    "-f", "lavfi", "-i", `sine=frequency=164.81:sample_rate=24000:duration=${duration}`,
-    "-f", "lavfi", "-i", `sine=frequency=220:sample_rate=24000:duration=${duration}`,
-    "-filter_complex", `[0:a]volume=0.10[a0];[1:a]volume=0.045[a1];[2:a]volume=0.02[a2];[a0][a1][a2]amix=inputs=3:normalize=0,afade=t=in:st=0:d=1,afade=t=out:st=${Math.max(0, duration - 2)}:d=2[out]`,
-    "-map", "[out]", "-c:a", "pcm_s16le", musicPath,
-  ], projectRoot, (chunk) => { void append(chunk); });
+  await generateSoundDesignBed({
+    scenes: alignedStoryboard.scenes,
+    narrationPath,
+    musicPath,
+    durationSeconds: duration,
+    runCommand: (cmd, args) => run(cmd, args, projectRoot, (chunk) => { void append(chunk); }),
+  });
   const latest = await readProject(id);
   if (latest.approvedRevision !== latest.storyboardRevision) throw new Error("Storyboard changed while media was being generated; approve the new revision and retry.");
   await writeFile(timelinePath, `${JSON.stringify(timeline, null, 2)}\n`);
@@ -366,6 +267,20 @@ export async function mediaJob(id) {
   await saveProject(latest);
 }
 
+export async function normalizeGeneratedClipAudio(outputPath, { nativeAudioOutputPath = "", onOutput = () => {} } = {}) {
+  const probe = JSON.parse(await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height", "-of", "json", outputPath], projectRoot));
+  const audio = probe.streams?.find((stream) => stream.codec_type === "audio");
+  if (!audio) return { probe, nativeAudioExtracted: false };
+  if (nativeAudioOutputPath) {
+    await run("ffmpeg", ["-hide_banner", "-y", "-i", outputPath, "-vn", "-c:a", "pcm_s16le", nativeAudioOutputPath], projectRoot, onOutput);
+  }
+  const silentTempPath = `${outputPath}.silent.mp4`;
+  await run("ffmpeg", ["-hide_banner", "-y", "-i", outputPath, "-an", "-c:v", "copy", "-movflags", "+faststart", silentTempPath], projectRoot, onOutput);
+  await rename(silentTempPath, outputPath);
+  const cleanProbe = JSON.parse(await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height", "-of", "json", outputPath], projectRoot));
+  return { probe: cleanProbe, nativeAudioExtracted: Boolean(nativeAudioOutputPath) };
+}
+
 export async function generateClipsJob(id) {
   const directory = projectDirectory(id);
   const project = await readProject(id);
@@ -387,9 +302,10 @@ export async function generateClipsJob(id) {
     await saveProject(project);
     return;
   }
+  const providerConfig = getVideoProviderConfig(process.env, project.videoProvider);
   project.activeStage = "footage";
   project.status = "running";
-  project.stages.footage = stageState("running", `Preparing ${scenes.length} approved scene prompt${scenes.length === 1 ? "" : "s"} for ComfyUI.`, { completed: 0, total: scenes.length });
+  project.stages.footage = stageState("running", `Preparing ${scenes.length} approved scene prompt${scenes.length === 1 ? "" : "s"} for AI video generation.`, { completed: 0, total: scenes.length });
   await saveProject(project);
 
   const capture = JSON.parse(await readFile(join(directory, "capture", "extracted", "site-content.json"), "utf8").catch(() => "{}"));
@@ -412,6 +328,7 @@ export async function generateClipsJob(id) {
   };
   const ollama = getOllamaConfig();
   const imageCapability = await getComfyImageGenerationCapability();
+  await appendLog({ type: "video_provider_selected", provider: providerConfig.provider, label: providerConfig.label, resolutionTier: providerConfig.resolutionTier });
   await appendLog({ type: "image_generation_capability", ...imageCapability });
 
   for (const [index, scene] of scenes.entries()) {
@@ -419,7 +336,7 @@ export async function generateClipsJob(id) {
     if (currentProject.approvedRevision !== currentProject.storyboardRevision) {
       throw new Error("The approved storyboard changed while clips were generating; review and retry the new revision.");
     }
-    const settings = getWanVideoSettings(scene.durationSeconds, format);
+    const settings = getVideoSettings({ provider: providerConfig.provider, durationSeconds: scene.durationSeconds, format, env: process.env });
     const sceneCandidates = (scene.generationStrategy === "text-to-video" ? [] : scene.assetIds || [])
       .filter((candidate) => approvedAssetIds.has(candidate))
       .map((candidate) => capturedAssets.get(candidate))
@@ -481,14 +398,23 @@ export async function generateClipsJob(id) {
     await appendLog({ sceneId: scene.id, type: "scene_plan", mode: generationMode, generationStrategy: scene.generationStrategy || "auto", generatedKeyframe: generatedKeyframe ? relative(directory, keyframePath) : null, selectedImage: referenceAsset ? { assetId: referenceAsset.assetId, url: referenceAsset.url, alt: referenceAsset.alt, pageTitle: referenceAsset.pageTitle, localPath: referenceAsset.localPath } : null, prompt: visualPrompt });
     let generated;
     let outputPath;
+    let nativeAudioPath = "";
+    let nativeAudioExtracted = false;
+    let generationTimeMs = 0;
+    let clipProbe = null;
     let prompt = visualPrompt;
     let visualRelevance = { status: "unavailable", reason: "No visual assessment was completed." };
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const filename = `${scene.id}-r${project.approvedRevision}-${randomUUID().slice(0, 8)}.mp4`;
+      const attemptUid = randomUUID().slice(0, 8);
+      const filename = `${scene.id}-r${project.approvedRevision}-${attemptUid}.mp4`;
       outputPath = join(outputDirectory, filename);
+      nativeAudioPath = join(outputDirectory, `${scene.id}-r${project.approvedRevision}-${attemptUid}-native-audio.wav`);
+      nativeAudioExtracted = false;
       prompt = buildSceneVideoPrompt(scene, { evidencePages: capture.pages || [], referenceAsset, generatedKeyframe, retry: attempt > 0 });
       if (attempt > 0) await appendLog({ sceneId: scene.id, type: "relevance_retry", attempt: attempt + 1, reason: visualRelevance.reason, score: visualRelevance.score });
-      generated = await generateWanVideoClip({
+      const clipStartedAt = Date.now();
+      generated = await generateVideoClip({
+        provider: providerConfig.provider,
         prompt,
         referenceImagePath,
         referenceImageMimeType: referenceAsset?.mimeType,
@@ -512,7 +438,14 @@ export async function generateClipsJob(id) {
           });
         },
       });
+      generationTimeMs = Date.now() - clipStartedAt;
       await progressChain;
+      const normalizedMedia = await normalizeGeneratedClipAudio(outputPath, { nativeAudioOutputPath: nativeAudioPath });
+      clipProbe = normalizedMedia.probe;
+      nativeAudioExtracted = normalizedMedia.nativeAudioExtracted;
+      if (nativeAudioExtracted) {
+        await appendLog({ sceneId: scene.id, type: "native_audio_separated", provider: providerConfig.provider, nativeAudioPath: relative(directory, nativeAudioPath) });
+      }
       let motionCheck;
       try {
         motionCheck = await measureVideoMotion(outputPath);
@@ -530,12 +463,13 @@ export async function generateClipsJob(id) {
       await appendLog({ sceneId: scene.id, type: "visual_relevance", attempt: attempt + 1, assessment: visualRelevance });
       if (attempt === 0 && (visualRelevance.status === "evaluated" && (!visualRelevance.relevant || visualRelevance.score < 0.65) || visualRelevance.motionCheck.status === "failed")) {
         await rm(outputPath, { force: true });
+        if (nativeAudioExtracted) await rm(nativeAudioPath, { force: true });
         continue;
       }
       break;
     }
     await logChain;
-    const probe = JSON.parse(await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height", "-of", "json", outputPath], projectRoot));
+    const probe = clipProbe || JSON.parse(await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height", "-of", "json", outputPath], projectRoot));
     const video = probe.streams?.find((stream) => stream.codec_type === "video");
     const audio = probe.streams?.find((stream) => stream.codec_type === "audio");
     const info = await stat(outputPath);
@@ -545,7 +479,11 @@ export async function generateClipsJob(id) {
     clips.push({
       sceneId: scene.id,
       revision: project.approvedRevision,
+      provider: providerConfig.provider,
+      videoModel: providerConfig.label,
+      generationTimeMs,
       path: relative(directory, outputPath),
+      nativeAudioPath: nativeAudioExtracted ? relative(directory, nativeAudioPath) : null,
       width: video.width,
       height: video.height,
       durationSeconds: Number(probe.format?.duration || generated.output.durationSeconds),
@@ -564,7 +502,7 @@ export async function generateClipsJob(id) {
       comfyPromptId: generated.promptId,
       visualRelevance,
     });
-    await appendLog({ sceneId: scene.id, type: "scene_video_output", outputPath: relative(directory, outputPath), durationSeconds: Number(probe.format?.duration || generated.output.durationSeconds), sizeBytes: info.size, mode: generated.mode, visualRelevance });
+    await appendLog({ sceneId: scene.id, type: "scene_video_output", provider: providerConfig.provider, generationTimeMs, outputPath: relative(directory, outputPath), nativeAudioPath: nativeAudioExtracted ? relative(directory, nativeAudioPath) : null, durationSeconds: Number(probe.format?.duration || generated.output.durationSeconds), sizeBytes: info.size, mode: generated.mode, visualRelevance });
     const latest = await readProject(id);
     latest.stages.footage = stageState("running", `Generated scene ${index + 1} of ${scenes.length}.`, { completed: index + 1, total: scenes.length, clips: [...clips] });
     latest.activeStage = "footage";
@@ -574,7 +512,7 @@ export async function generateClipsJob(id) {
 
   const latest = await readProject(id);
   if (latest.approvedRevision !== latest.storyboardRevision) throw new Error("The storyboard changed before clip review; approve the new revision and regenerate its footage.");
-  await writeFile(join(outputDirectory, "manifest.json"), `${JSON.stringify({ revision: project.approvedRevision, generatedAt: new Date().toISOString(), videoModel: "Wan 2.2 TI2V 5B", imageModel: imageCapability.available ? { family: imageCapability.family, checkpointName: imageCapability.checkpointName } : null, clips }, null, 2)}\n`);
+  await writeFile(join(outputDirectory, "manifest.json"), `${JSON.stringify({ revision: project.approvedRevision, generatedAt: new Date().toISOString(), provider: providerConfig.provider, videoModel: providerConfig.label, imageModel: imageCapability.available ? { family: imageCapability.family, checkpointName: imageCapability.checkpointName } : null, clips }, null, 2)}\n`);
   latest.approvedGeneratedSceneIds = [];
   latest.stages.footage = stageState("needs_review", `Generated ${clips.length} AI clip${clips.length === 1 ? "" : "s"}. Review and approve clips before final rendering.`, { revision: project.approvedRevision, clips });
   latest.stages.render = stageState("waiting", "Review generated clips before rendering the selected formats.");
@@ -628,13 +566,19 @@ export async function renderJob(id) {
   const log = join(jobsDir, "render.log");
   const append = async (text) => writeFile(log, text, { flag: "a" });
   await writeFile(log, `Render job started ${new Date().toISOString()}\n`);
+  let captionsData = null;
+  try {
+    captionsData = JSON.parse(await readFile(join(directory, "audio", "captions.json"), "utf8"));
+  } catch { /* Proceed with fallback pacing when Whisper word JSON is unavailable. */ }
   const outputs = [];
   for (const [index, format] of project.brief.formats.entries()) {
     const current = await readProject(id);
     await persist(current, "render", "running", `Rendering ${format} (${index + 1} of ${project.brief.formats.length}).`, { completed: index, total: project.brief.formats.length });
     let capturedAssets = [];
+    let brandStyle = null;
     try {
       const captureManifest = JSON.parse(await readFile(join(directory, "capture", "extracted", "site-content.json"), "utf8"));
+      brandStyle = captureManifest.brandStyle || null;
       const selectedAssetIds = new Set(project.selectedAssetIds || []);
       capturedAssets = (captureManifest.assets || []).filter((asset) => {
         return selectedAssetIds.has(asset.assetId)
@@ -646,7 +590,7 @@ export async function renderJob(id) {
         relativePath: asset.localPath,
       }));
     } catch { /* Older projects or missing manifests use motion-graphic scenes only. */ }
-    const composition = await writeComposition(directory, { ...storyboard, projectName: project.name }, format, capturedAssets, generatedVideos);
+    const composition = await writeComposition(directory, { ...storyboard, projectName: project.name }, format, capturedAssets, generatedVideos, { brandStyle, captionsData });
     const baseFile = join(renders, `${id}-${format}-base.mp4`);
     const finalFile = join(renders, `${id}-${format}.mp4`);
     const npx = resolveNpx(["--yes", "hyperframes@0.10.18", "render", directory, "--composition", composition.file, "--output", baseFile, "--fps", "30", "--quality", "looks", "--workers", "1", "--no-browser-gpu"]);

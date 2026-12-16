@@ -719,6 +719,7 @@ async def capture_site(raw_url: str, prompt: str, output_dir: Path) -> dict[str,
     context: BrowserContext | None = None
     playwright: Playwright | None = None
     pages: list[dict[str, Any]] = []
+    brand_style: dict[str, Any] = {}
     queue: list[tuple[int, str]] = []
     queued = {base_url}
     try:
@@ -751,6 +752,24 @@ async def capture_site(raw_url: str, prompt: str, output_dir: Path) -> dict[str,
                       if (image.currentSrc) image.setAttribute('data-rendered-src', image.currentSrc);
                     })""")
                     html = await page.content()
+                    if not brand_style:
+                        brand_style = await page.evaluate("""() => {
+                          const metaTheme = document.querySelector('meta[name="theme-color"]')?.getAttribute('content') || '';
+                          const bodyStyle = getComputedStyle(document.body || document.documentElement);
+                          const heading = document.querySelector('h1, h2');
+                          const fontSource = heading ? getComputedStyle(heading).fontFamily : bodyStyle.fontFamily;
+                          const fontFamily = String(fontSource || '').split(',')[0].replace(/["']/g, '').trim();
+                          const candidates = [...document.querySelectorAll('a[href], button, [role="button"]')].slice(0, 40);
+                          let accentColor = '';
+                          for (const el of candidates) {
+                            const bg = getComputedStyle(el).backgroundColor;
+                            if (bg && !/^rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)$/i.test(bg) && !/^rgb\(\s*(?:255,\s*255,\s*255|0,\s*0,\s*0|24[0-9],\s*24[0-9],\s*24[0-9])\s*\)$/i.test(bg)) {
+                              accentColor = bg;
+                              break;
+                            }
+                          }
+                          return { themeColor: metaTheme.trim(), accentColor, fontFamily };
+                        }""") or {}
                 except Exception:  # noqa: BLE001 - markup extraction still works without browser image state
                     pass
                 extracted = extract_page(html, final_url, prompt, expected_host)
@@ -805,6 +824,7 @@ async def capture_site(raw_url: str, prompt: str, output_dir: Path) -> dict[str,
             "pagesVisited": len(pages),
             "pages": selected,
             "assets": local_assets,
+            **({"brandStyle": brand_style} if brand_style else {}),
             "assetPolicy": {"maxAssets": MAX_IMAGE_ASSETS, "maxFileBytes": MAX_IMAGE_BYTES, "maxTotalBytes": MAX_ASSET_TOTAL_BYTES, "origin": "same-host only"},
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (extracted_dir / "capture-log.jsonl").write_text("\n".join(json.dumps(event, ensure_ascii=False) for event in crawl_events) + "\n", encoding="utf-8")

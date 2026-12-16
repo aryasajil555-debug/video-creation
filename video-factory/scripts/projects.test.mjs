@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -7,8 +8,10 @@ import { isProjectId, makeProjectId, stageDefinitions } from "../lib/projects.mj
 import { normalizeStructuredStoryboard, parseStoryboard } from "../lib/storyboard.mjs";
 import { countWords, getFailedNarrationDetails, getSuggestedWordLimit, suggestShorterNarration, validateNarrationSuggestion } from "../lib/narration-suggestion.mjs";
 import { getOllamaConfig } from "../lib/ollama-config.mjs";
-import { buildSdxlTextToImageWorkflow, buildWanVideoWorkflow, generateComfyImage, generateWanVideoClip, getComfyConfig, getComfyImageGenerationCapability, getSdxlImageSettings, getWanVideoSettings } from "../lib/comfyui.mjs";
+import { buildMiniMaxH3Workflow, buildSdxlTextToImageWorkflow, buildWanVideoWorkflow, generateComfyImage, generateVideoClip, generateWanVideoClip, getComfyConfig, getComfyImageGenerationCapability, getMiniMaxH3VideoSettings, getSdxlImageSettings, getVideoProviderConfig, getVideoSettings, getWanVideoSettings, resolveMiniMaxH3Models } from "../lib/comfyui.mjs";
 import { buildSceneImagePrompt, buildSceneVideoPrompt, evaluateVisualRelevance, passesVisualQualityGate, selectSceneAssets } from "../lib/visual-relevance.mjs";
+import { buildSoundDesignGraph, generateSoundDesignBed } from "../lib/audio-design.mjs";
+import { extractWhisperWordTimings, resolveBrandTheme } from "../lib/motion-composition.mjs";
 import { alignStoryboardToNarration, getNarrationRetrySpeed, summarizeFrameDeltas, writeComposition } from "./project-pipeline.mjs";
 
 test("generic project IDs are path-safe and unique enough for local projects", () => {
@@ -584,6 +587,183 @@ test("composition refuses missing generated footage and generic inspired-graphic
     const html = await readFile(join(directory, composition.file), "utf8");
     assert.match(html, /mode-kinetic-type/);
     assert.doesNotMatch(html, /<div class="visual-art art-/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("video provider selection defaults to wan22, supports minimax-h3, and rejects unknown providers", () => {
+  assert.equal(getVideoProviderConfig({}).provider, "wan22");
+  assert.equal(getVideoProviderConfig({ VIDEO_PROVIDER: "minimax-h3" }).provider, "minimax-h3");
+  assert.equal(getVideoProviderConfig({ VIDEO_PROVIDER: "h3" }).label, "MiniMax H3");
+  assert.equal(getVideoProviderConfig({}, "minimax_h3").provider, "minimax-h3");
+  assert.throws(() => getVideoProviderConfig({ VIDEO_PROVIDER: "unknown-engine" }), /Unsupported video generation provider/);
+  assert.equal(getVideoSettings({ provider: "minimax-h3", durationSeconds: 3, format: "landscape", env: {} }).width, 832);
+  assert.equal(getMiniMaxH3VideoSettings(3, "landscape", { MINIMAX_H3_RESOLUTION: "720p" }).width, 1280);
+  assert.equal(getMiniMaxH3VideoSettings(3, "portrait", { MINIMAX_H3_RESOLUTION: "720p" }).height, 1280);
+});
+
+test("MiniMax H3 model resolution prefers quantized weights, honors overrides, and checks missing components", () => {
+  const inventory = {
+    diffusionModels: ["minimax_h3_bf16.safetensors", "minimax_h3_fl2va_pruned_int8_convrot.safetensors"],
+    textModels: ["qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"],
+    vaeModels: ["minimax_h3_video_vae_fp16.safetensors", "minimax_h3_audio_vae_fp32.safetensors"],
+  };
+  const resolved = resolveMiniMaxH3Models(inventory);
+  assert.equal(resolved.diffusion, "minimax_h3_fl2va_pruned_int8_convrot.safetensors");
+  assert.equal(resolved.textEncoder, "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors");
+  assert.equal(resolved.videoVae, "minimax_h3_video_vae_fp16.safetensors");
+  assert.equal(resolved.audioVae, "minimax_h3_audio_vae_fp32.safetensors");
+  assert.equal(resolveMiniMaxH3Models({ ...inventory, env: { MINIMAX_H3_NATIVE_AUDIO: "false" } }).audioVae, null);
+  assert.throws(() => resolveMiniMaxH3Models({ diffusionModels: [], textModels: inventory.textModels, vaeModels: inventory.vaeModels }), /MINIMAX_H3_DIFFUSION_MODEL/);
+  assert.throws(() => resolveMiniMaxH3Models({ ...inventory, env: { MINIMAX_H3_DIFFUSION_MODEL: "missing-file.safetensors" } }), /not installed/);
+});
+
+test("MiniMax H3 graph builds T2V and I2V workflows with dual VAEs or silent video mode", () => {
+  const models = {
+    diffusion: "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    textEncoder: "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    videoVae: "minimax_h3_video_vae_fp16.safetensors",
+    audioVae: "minimax_h3_audio_vae_fp32.safetensors",
+  };
+  const t2v = buildMiniMaxH3Workflow({ prompt: "A studio product turntable reveals brushed aluminum hardware.", models, durationSeconds: 2, seed: 11 });
+  assert.equal(t2v.prompt["5"].class_type, "MiniMaxH3TextToVideo");
+  assert.equal("4" in t2v.prompt, true);
+  assert.equal("12" in t2v.prompt, true);
+  assert.deepEqual(t2v.prompt["13"].inputs.audio, ["12", 0]);
+  assert.equal("14" in t2v.prompt, false);
+  const i2v = buildMiniMaxH3Workflow({ prompt: "Animate the approved bottle shot with soft sunlight.", models: { ...models, audioVae: null }, referenceImageName: "bottle.png", durationSeconds: 2, seed: 11 });
+  assert.equal(i2v.prompt["5"].class_type, "MiniMaxH3ImageToVideo");
+  assert.deepEqual(i2v.prompt["5"].inputs.image, ["14", 0]);
+  assert.equal(i2v.prompt["14"].inputs.image, "bottle.png");
+  assert.equal("audio" in i2v.prompt["13"].inputs, false);
+});
+
+test("generateVideoClip dispatches MiniMax H3 T2V and I2V against mocked ComfyUI without breaking Wan 2.2", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "video-factory-h3-dispatch-"));
+  const originalFetch = globalThis.fetch;
+  let lastSubmitted;
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  try {
+    const refPath = join(directory, "ref.png");
+    await writeFile(refPath, png);
+    globalThis.fetch = async (input, options = {}) => {
+      const url = new URL(input);
+      if (url.pathname === "/system_stats") return Response.json({ system: { comfyui_version: "0.48.0" } });
+      if (url.pathname === "/models/diffusion_models") return Response.json(["wan2.2_ti2v_5B_fp16.safetensors", "minimax_h3_fl2va_pruned_int8_convrot.safetensors"]);
+      if (url.pathname === "/models/text_encoders") return Response.json(["umt5_xxl_fp8_e4m3fn_scaled.safetensors", "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"]);
+      if (url.pathname === "/models/vae") return Response.json(["wan2.2_vae.safetensors", "minimax_h3_video_vae_fp16.safetensors", "minimax_h3_audio_vae_fp32.safetensors"]);
+      if (url.pathname.startsWith("/object_info/")) return Response.json({ [url.pathname.split("/").at(-1)]: {} });
+      if (url.pathname === "/upload/image") return Response.json({ name: "ref.png", subfolder: "" });
+      if (url.pathname === "/view" && url.searchParams.get("type") === "input") return new Response(png, { status: 200 });
+      if (url.pathname === "/prompt") {
+        lastSubmitted = JSON.parse(options.body).prompt;
+        return Response.json({ prompt_id: "h3-prompt-test" });
+      }
+      if (url.pathname === "/history/h3-prompt-test") return Response.json({
+        "h3-prompt-test": { status: { completed: true, status_str: "success" }, outputs: { "15": { images: [{ filename: "h3.mp4", subfolder: "video-factory", type: "output", metadata: { kind: "video" } }] } } },
+      });
+      if (url.pathname === "/view") return new Response(Buffer.alloc(2048, 1), { status: 200 });
+      throw new Error(`Unexpected ComfyUI request: ${url.pathname}`);
+    };
+    const env = { VIDEO_PROVIDER: "minimax-h3", COMFYUI_BASE_URL: "http://127.0.0.1:8188" };
+    const t2vResult = await generateVideoClip({ prompt: "A sunrise pans over a modern studio.", durationSeconds: 2, format: "landscape", seed: 7, outputPath: join(directory, "t2v.mp4"), env });
+    assert.equal(t2vResult.provider, "minimax-h3");
+    assert.equal(t2vResult.mode, "text-to-video");
+    assert.equal(lastSubmitted["5"].class_type, "MiniMaxH3TextToVideo");
+    const i2vResult = await generateVideoClip({ prompt: "Animate the studio bottle with subtle reflections.", referenceImagePath: refPath, durationSeconds: 2, format: "landscape", seed: 9, outputPath: join(directory, "i2v.mp4"), env });
+    assert.equal(i2vResult.provider, "minimax-h3");
+    assert.equal(i2vResult.mode, "image-to-video");
+    assert.equal(lastSubmitted["5"].class_type, "MiniMaxH3ImageToVideo");
+    assert.deepEqual(lastSubmitted["5"].inputs.image, ["14", 0]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("customer-facing frontend pages and clip messages avoid internal model and engine names", async () => {
+  const projectRoot = join(import.meta.dirname, "..");
+  const files = [
+    join(projectRoot, "app", "layout.jsx"),
+    join(projectRoot, "app", "page.jsx"),
+    join(projectRoot, "app", "projects", "[id]", "page.jsx"),
+    join(projectRoot, "app", "api", "projects", "[id]", "clips", "route.js"),
+    join(projectRoot, "lib", "projects.mjs"),
+    join(projectRoot, "lib", "start-job.mjs"),
+  ];
+  for (const file of files) {
+    const raw = await readFile(file, "utf8");
+    const visible = raw.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/<\/?h[1-6]\b[^>]*>/gi, "");
+    assert.doesNotMatch(visible, /\b(Wan\s*(?:2\.2|T2V|I2V)|MiniMax(?:\s*[-_]?H3)?|SDXL|ComfyUI|HyperFrames|Qwen)\b/i, `${file} should keep model/engine names out of customer-facing copy`);
+  }
+});
+
+test("motion composition applies sanitized brand colors, device frame, and Whisper word cues", async () => {
+  const safeTheme = resolveBrandTheme({ accentColor: "rgb(225, 45, 80)", fontFamily: "Space Grotesk; color:red" });
+  assert.equal(safeTheme.primaryAccent, "#e12d50");
+  assert.equal(safeTheme.hasBrandAccent, true);
+  assert.doesNotMatch(safeTheme.fontStack, /;/);
+
+  const words = extractWhisperWordTimings({
+    transcription: [
+      { tokens: [{ text: " Build", offsets: { from: 420, to: 700 } }, { text: " faster", offsets: { from: 910, to: 1200 } }] },
+    ],
+  });
+  assert.deepEqual(words.map((w) => [w.text, w.startSeconds]), [["Build", 0.42], ["faster", 0.91]]);
+
+  const directory = await mkdtemp(join(tmpdir(), "video-factory-brand-motion-"));
+  try {
+    const composition = await writeComposition(directory, {
+      totalDurationSeconds: 4,
+      projectName: "Brand Motion",
+      scenes: [
+        { id: "scene-01", title: "Hero", startSeconds: 0, durationSeconds: 2, onScreen: "Build faster", visualMode: "source-image", assetIds: ["img-0123456789abcdef"], transition: "mask-reveal", narration: "Build faster today." },
+        { id: "scene-02", title: "Scale", startSeconds: 2, durationSeconds: 2, onScreen: "Save 40% time", visualMode: "kinetic-type", assetIds: [], transition: "push-left", narration: "Save forty percent time." },
+      ],
+    }, "landscape", [{ assetId: "img-0123456789abcdef", relativePath: "../capture/assets/images/img-0123456789abcdef.png", alt: "Product UI" }], [], {
+      brandStyle: { accentColor: "rgb(225, 45, 80)", fontFamily: "Plus Jakarta Sans" },
+      captionsData: { transcription: [{ tokens: [{ text: " Build", offsets: { from: 420, to: 700 } }, { text: " faster", offsets: { from: 910, to: 1200 } }] }] },
+    });
+    const html = await readFile(join(directory, composition.file), "utf8");
+    assert.match(html, /#e12d50/);
+    assert.match(html, /Plus Jakarta Sans/);
+    assert.match(html, /visual-device-bar/);
+    assert.match(html, /scene-progress-track/);
+    assert.match(html, /kinetic-word-accent/);
+    assert.match(html, /\.scene-scene-01 \.kinetic-word:nth-of-type\(1\)".*0\.42/);
+    assert.match(html, /\.scene-scene-01 \.kinetic-word:nth-of-type\(2\)".*0\.91/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("sound design builds sidechain-ducked bed with transition SFX cues and synthesizes WAV via ffmpeg", async () => {
+  const scenes = [
+    { id: "scene-01", startSeconds: 0, durationSeconds: 1.5, transition: "mask-reveal" },
+    { id: "scene-02", startSeconds: 1.5, durationSeconds: 1.5, transition: "cut" },
+  ];
+  const graph = buildSoundDesignGraph(scenes, 3);
+  assert.equal(graph.cueCount, 1);
+  assert.match(graph.filterComplex, /sidechaincompress/);
+  assert.match(graph.filterComplex, /adelay=1500\|1500/);
+
+  const directory = await mkdtemp(join(tmpdir(), "video-factory-audio-design-"));
+  const exec = (cmd, args) => new Promise((resolvePromise, rejectPromise) => {
+    const child = spawn(cmd, args, { stdio: ["ignore", "pipe", "pipe"] });
+    let err = "";
+    child.stderr.on("data", (chunk) => { err += chunk.toString(); });
+    child.once("error", rejectPromise);
+    child.once("close", (code) => (code === 0 ? resolvePromise() : rejectPromise(new Error(err || `${cmd} exited ${code}`))));
+  });
+  try {
+    const narrationPath = join(directory, "narration.wav");
+    const musicPath = join(directory, "music-bed.wav");
+    await exec("ffmpeg", ["-hide_banner", "-y", "-f", "lavfi", "-i", "sine=frequency=220:sample_rate=24000:duration=2.5", "-c:a", "pcm_s16le", narrationPath]);
+    const result = await generateSoundDesignBed({ scenes, narrationPath, musicPath, durationSeconds: 2.5, runCommand: exec });
+    assert.equal(result.cueCount, 1);
+    const info = await stat(musicPath);
+    assert.ok(info.size > 10_000, "music-bed.wav should contain synthesized PCM audio");
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -2,10 +2,17 @@ import { randomInt, randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { readFile, writeFile } from "node:fs/promises";
 
+export const VIDEO_PROVIDERS = Object.freeze(["wan22", "minimax-h3"]);
+
 export const WAN_MODEL_FILES = Object.freeze({
   diffusion: "wan2.2_ti2v_5B_fp16.safetensors",
   textEncoder: "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
   vae: "wan2.2_vae.safetensors",
+});
+
+export const MINIMAX_H3_NODE_CLASSES = Object.freeze({
+  t2v: "MiniMaxH3TextToVideo",
+  i2v: "MiniMaxH3ImageToVideo",
 });
 
 const OUTPUT_NODE_ID = "11";
@@ -14,6 +21,20 @@ const VIDEO_FPS = 24;
 const MIN_FRAMES = 17;
 const MAX_FRAMES = 121;
 const MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024;
+
+export function getVideoProviderConfig(env = process.env, overrideProvider = "") {
+  const raw = String(overrideProvider || env.VIDEO_PROVIDER || "wan22").trim().toLowerCase();
+  const normalized = raw === "wan" || raw === "wan2.2" ? "wan22" : raw === "h3" || raw === "minimax_h3" ? "minimax-h3" : raw;
+  if (!VIDEO_PROVIDERS.includes(normalized)) {
+    throw new Error(`Unsupported video generation provider: '${raw}'. Supported providers: ${VIDEO_PROVIDERS.join(", ")}.`);
+  }
+  return {
+    provider: normalized,
+    label: normalized === "minimax-h3" ? "MiniMax H3" : "Wan 2.2 TI2V 5B",
+    nativeAudioEnabled: normalized === "minimax-h3" && String(env.MINIMAX_H3_NATIVE_AUDIO || "true").trim().toLowerCase() !== "false",
+    resolutionTier: String(env.MINIMAX_H3_RESOLUTION || "480p").trim().toLowerCase() === "720p" ? "720p" : "480p",
+  };
+}
 
 export function getComfyConfig(env = process.env) {
   const baseUrl = String(env.COMFYUI_BASE_URL || "http://127.0.0.1:8188").trim().replace(/\/+$/, "");
@@ -51,6 +72,163 @@ export function getWanVideoSettings(durationSeconds, format = "landscape") {
     sourceDurationSeconds,
     playbackRate: Number(Math.max(0.1, Math.min(10, sourceDurationSeconds / durationSeconds)).toFixed(5)),
     steps: 20,
+  };
+}
+
+export function getMiniMaxH3VideoSettings(durationSeconds, format = "landscape", env = process.env) {
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) throw new Error("A generated clip needs a positive scene duration.");
+  const resolutionTier = String(env.MINIMAX_H3_RESOLUTION || "480p").trim().toLowerCase() === "720p" ? "720p" : "480p";
+  const tables = {
+    "480p": { landscape: { width: 832, height: 480 }, portrait: { width: 480, height: 832 }, square: { width: 640, height: 640 } },
+    "720p": { landscape: { width: 1280, height: 704 }, portrait: { width: 704, height: 1280 }, square: { width: 960, height: 960 } },
+  };
+  const dimensions = tables[resolutionTier][format];
+  if (!dimensions) throw new Error(`Unsupported generated-video format: ${format}`);
+  const targetSeconds = Math.min(MAX_FRAMES / VIDEO_FPS, Math.max(MIN_FRAMES / VIDEO_FPS, durationSeconds));
+  const frames = Math.min(MAX_FRAMES, Math.max(MIN_FRAMES, Math.round((Math.round(targetSeconds * VIDEO_FPS) - 1) / 4) * 4 + 1));
+  const sourceDurationSeconds = frames / VIDEO_FPS;
+  const parsedSteps = Number(env.MINIMAX_H3_STEPS || 20);
+  const steps = Number.isFinite(parsedSteps) ? Math.min(40, Math.max(4, Math.round(parsedSteps))) : 20;
+  return {
+    ...dimensions,
+    resolutionTier,
+    fps: VIDEO_FPS,
+    frames,
+    sourceDurationSeconds,
+    playbackRate: Number(Math.max(0.1, Math.min(10, sourceDurationSeconds / durationSeconds)).toFixed(5)),
+    steps,
+  };
+}
+
+export function getVideoSettings({ provider = "wan22", durationSeconds, format = "landscape", env = process.env }) {
+  const { provider: resolved } = getVideoProviderConfig(env, provider);
+  return resolved === "minimax-h3"
+    ? getMiniMaxH3VideoSettings(durationSeconds, format, env)
+    : getWanVideoSettings(durationSeconds, format);
+}
+
+function pickInstalledModel(list, explicitName, autoMatcher, label, envVarName) {
+  const available = Array.isArray(list) ? list : [];
+  if (explicitName) {
+    if (!available.includes(explicitName)) {
+      throw new Error(`Configured ${label} (${envVarName}=${explicitName}) is not installed in ComfyUI.`);
+    }
+    return explicitName;
+  }
+  const quantizedPriority = (name) => (/int8|fp8|nvfp4|awq|int4|gguf/i.test(name) ? 0 : 1);
+  const matched = available.filter(autoMatcher).sort((a, b) => quantizedPriority(a) - quantizedPriority(b) || a.localeCompare(b));
+  if (!matched.length) {
+    throw new Error(`${label} for MiniMax H3 is missing from this ComfyUI instance. Install quantized weights or set ${envVarName}.`);
+  }
+  return matched[0];
+}
+
+export function resolveMiniMaxH3Models({ diffusionModels = [], textModels = [], vaeModels = [], env = process.env } = {}) {
+  const nativeAudioRequested = String(env.MINIMAX_H3_NATIVE_AUDIO || "true").trim().toLowerCase() !== "false";
+  const diffusion = pickInstalledModel(
+    diffusionModels,
+    String(env.MINIMAX_H3_DIFFUSION_MODEL || "").trim(),
+    (name) => /minimax.*h3/i.test(name) && !/vae|lora/i.test(name),
+    "MiniMax H3 diffusion model",
+    "MINIMAX_H3_DIFFUSION_MODEL",
+  );
+  const textEncoder = pickInstalledModel(
+    textModels,
+    String(env.MINIMAX_H3_TEXT_ENCODER || "").trim(),
+    (name) => /qwen3.*vl.*(h3|32b)|minimax.*h3.*text/i.test(name),
+    "MiniMax H3 text encoder",
+    "MINIMAX_H3_TEXT_ENCODER",
+  );
+  const videoVae = pickInstalledModel(
+    vaeModels,
+    String(env.MINIMAX_H3_VIDEO_VAE || "").trim(),
+    (name) => /minimax.*h3.*video.*vae/i.test(name) || (/minimax.*h3.*vae/i.test(name) && !/audio/i.test(name)),
+    "MiniMax H3 video VAE",
+    "MINIMAX_H3_VIDEO_VAE",
+  );
+  let audioVae = null;
+  if (nativeAudioRequested) {
+    const explicitAudioVae = String(env.MINIMAX_H3_AUDIO_VAE || "").trim();
+    if (explicitAudioVae) {
+      audioVae = pickInstalledModel(vaeModels, explicitAudioVae, () => false, "MiniMax H3 audio VAE", "MINIMAX_H3_AUDIO_VAE");
+    } else {
+      audioVae = (Array.isArray(vaeModels) ? vaeModels : []).find((name) => /minimax.*h3.*audio.*vae/i.test(name)) || null;
+    }
+  }
+  return { diffusion, textEncoder, videoVae, audioVae };
+}
+
+export function buildMiniMaxH3Workflow({
+  prompt,
+  negativePrompt = "text, subtitles, watermark, logo, flicker, duplicate subjects, malformed shapes, oversaturated, noisy, blurry, low quality",
+  models,
+  referenceImageName = "",
+  seed = 1,
+  durationSeconds = 3,
+  format = "landscape",
+  filenamePrefix = "video-factory/scene-h3",
+  env = process.env,
+}) {
+  if (!models?.diffusion || !models?.textEncoder || !models?.videoVae) {
+    throw new Error("MiniMax H3 diffusion, text encoder, and video VAE model filenames are required.");
+  }
+  const settings = getMiniMaxH3VideoSettings(durationSeconds, format, env);
+  const positive = String(prompt || "").trim().slice(0, 1200);
+  if (!positive) throw new Error("Add visual direction before generating an AI clip.");
+  const resolvedSeed = Number.isSafeInteger(seed) && seed >= 0 ? seed : randomInt(1, 0x7fffffff);
+  const hasAudioVae = Boolean(models.audioVae);
+  const coreNodeClass = referenceImageName ? MINIMAX_H3_NODE_CLASSES.i2v : MINIMAX_H3_NODE_CLASSES.t2v;
+  const coreInputs = {
+    model: ["1", 0],
+    clip: ["2", 0],
+    vae: ["3", 0],
+    prompt: positive,
+    negative_prompt: String(negativePrompt || "").slice(0, 600),
+    width: settings.width,
+    height: settings.height,
+    length: settings.frames,
+    fps: settings.fps,
+    seed: resolvedSeed,
+  };
+  if (hasAudioVae) coreInputs.audio_vae = ["4", 0];
+  if (referenceImageName) coreInputs.image = ["14", 0];
+  const promptGraph = {
+    "1": { class_type: "UNETLoader", inputs: { unet_name: models.diffusion, weight_dtype: String(env.MINIMAX_H3_WEIGHT_DTYPE || "default").trim() || "default" } },
+    "2": { class_type: "CLIPLoader", inputs: { clip_name: models.textEncoder, type: String(env.MINIMAX_H3_CLIP_TYPE || "minimax_h3").trim() || "minimax_h3", device: String(env.MINIMAX_H3_CLIP_DEVICE || "cpu").trim() || "cpu" } },
+    "3": { class_type: "VAELoader", inputs: { vae_name: models.videoVae } },
+    ...(hasAudioVae ? { "4": { class_type: "VAELoader", inputs: { vae_name: models.audioVae } } } : {}),
+    "5": { class_type: coreNodeClass, inputs: coreInputs },
+    "6": { class_type: "RandomNoise", inputs: { noise_seed: resolvedSeed } },
+    "7": { class_type: "KSamplerSelect", inputs: { sampler_name: String(env.MINIMAX_H3_SAMPLER || "euler").trim() || "euler" } },
+    "8": { class_type: "BasicScheduler", inputs: { model: ["1", 0], scheduler: String(env.MINIMAX_H3_SCHEDULER || "simple").trim() || "simple", steps: settings.steps, denoise: 1 } },
+    "9": { class_type: "BasicGuider", inputs: { model: ["1", 0], conditioning: ["5", 0] } },
+    "10": { class_type: "SamplerCustomAdvanced", inputs: { noise: ["6", 0], guider: ["9", 0], sampler: ["7", 0], sigmas: ["8", 0], latent_image: ["5", 1] } },
+    "11": { class_type: "VAEDecode", inputs: { samples: ["10", 0], vae: ["3", 0] } },
+    ...(hasAudioVae ? { "12": { class_type: "VAEDecodeAudio", inputs: { samples: ["10", 0], audio_vae: ["4", 0] } } } : {}),
+    "13": {
+      class_type: "CreateVideo",
+      inputs: hasAudioVae
+        ? { images: ["11", 0], audio: ["12", 0], fps: settings.fps, codec: "h264" }
+        : { images: ["11", 0], fps: settings.fps, codec: "h264" },
+    },
+    ...(referenceImageName ? { "14": { class_type: "LoadImage", inputs: { image: String(referenceImageName).replace(/^\/+|\\/g, "") } } } : {}),
+    "15": {
+      class_type: "SaveVideo",
+      inputs: {
+        video: ["13", 0],
+        filename_prefix: String(filenamePrefix).replace(/[^a-zA-Z0-9_./-]/g, "_").slice(0, 120),
+        format: "mp4",
+        "format.codec": "h264",
+      },
+    },
+  };
+  return {
+    prompt: promptGraph,
+    settings,
+    models,
+    nativeAudioInWorkflow: hasAudioVae,
+    outputNodeId: "15",
+    sampleNodeId: "10",
   };
 }
 
@@ -184,7 +362,7 @@ function websocketUrl(baseUrl, clientId) {
   return url.href;
 }
 
-async function openWebSocketMonitor(config, clientId, onProgress) {
+async function openWebSocketMonitor(config, clientId, sampleNodeId, onProgress) {
   if (config.token || typeof WebSocket !== "function") return null;
   let socket;
   try {
@@ -204,7 +382,7 @@ async function openWebSocketMonitor(config, clientId, onProgress) {
     const handleMessage = (message) => {
       const data = message.data || {};
       if (data.prompt_id && data.prompt_id !== promptId) return;
-      if (message.type === "progress" && data.node === SAMPLE_NODE_ID) onProgress?.({ value: data.value, max: data.max, node: data.node });
+      if (message.type === "progress" && data.node === sampleNodeId) onProgress?.({ value: data.value, max: data.max, node: data.node });
       if (message.type === "execution_error" && data.prompt_id === promptId) {
         clearTimeout(timer);
         fail(new Error(data.exception_message || data.error || "ComfyUI reported a generation error."));
@@ -324,9 +502,17 @@ export async function generateComfyImage({ prompt, checkpointName, format = "lan
   return result;
 }
 
-export async function generateWanVideoClip({ prompt, referenceImagePath, referenceImageMimeType, durationSeconds, format, seed, filenamePrefix, outputPath, env = process.env, onProgress, onDiagnostic }) {
-  if (typeof outputPath !== "string" || !outputPath) throw new Error("A project output path is required for generated clips.");
-  const config = getComfyConfig(env);
+async function verifyComfyNodes(config, requiredNodes) {
+  const nodeDefinitions = await Promise.all(requiredNodes.map(async (nodeName) => {
+    const response = await comfyFetch(config, `/object_info/${nodeName}`);
+    return response.json();
+  }));
+  for (const [index, definition] of nodeDefinitions.entries()) {
+    if (!definition[requiredNodes[index]]) throw new Error(`This ComfyUI instance does not provide the required ${requiredNodes[index]} node.`);
+  }
+}
+
+async function fetchComfyInventory(config) {
   const systemResponse = await comfyFetch(config, "/system_stats");
   const system = await systemResponse.json();
   if (!system.system?.comfyui_version) throw new Error("ComfyUI did not return a valid system status.");
@@ -336,37 +522,22 @@ export async function generateWanVideoClip({ prompt, referenceImagePath, referen
     comfyFetch(config, "/models/vae"),
   ]);
   const [diffusionModels, textModels, vaeModels] = await Promise.all([diffusionResponse.json(), textResponse.json(), vaeResponse.json()]);
-  for (const [label, list, expected] of [
-    ["Wan diffusion model", diffusionModels, WAN_MODEL_FILES.diffusion],
-    ["Wan text encoder", textModels, WAN_MODEL_FILES.textEncoder],
-    ["Wan VAE", vaeModels, WAN_MODEL_FILES.vae],
-  ]) if (!list.includes(expected)) throw new Error(`${label} is missing from this ComfyUI instance: ${expected}`);
-  const requiredNodes = ["UNETLoader", "CLIPLoader", "VAELoader", "ModelSamplingSD3", "CLIPTextEncode", "Wan22ImageToVideoLatent", "KSampler", "VAEDecode", "CreateVideo", "SaveVideo", ...(referenceImagePath ? ["LoadImage"] : [])];
-  const nodeDefinitions = await Promise.all(requiredNodes.map(async (nodeName) => {
-    const response = await comfyFetch(config, `/object_info/${nodeName}`);
-    return response.json();
-  }));
-  for (const [index, definition] of nodeDefinitions.entries()) {
-    if (!definition[requiredNodes[index]]) throw new Error(`This ComfyUI instance does not provide the required ${requiredNodes[index]} node.`);
-  }
-  onDiagnostic?.({ type: "workflow_models_verified", version: system.system.comfyui_version, modelFiles: WAN_MODEL_FILES });
-  onDiagnostic?.({ type: "reference_upload_started", localFilename: referenceImagePath ? basename(referenceImagePath) : null, mode: referenceImagePath ? "image-to-video" : "text-to-video" });
-  const uploadedImage = referenceImagePath ? await uploadReferenceImage(config, referenceImagePath, referenceImageMimeType) : "";
-  const verifiedReference = uploadedImage ? await verifyUploadedReferenceImage(config, uploadedImage) : null;
-  if (verifiedReference) onDiagnostic?.({ type: "reference_upload_verified", ...verifiedReference });
-  const built = buildWanVideoWorkflow({ prompt, referenceImageName: uploadedImage, durationSeconds, format, seed, filenamePrefix });
+  return { system, diffusionModels, textModels, vaeModels };
+}
+
+async function executeComfyVideoWorkflow({ config, provider, built, verifiedReference, seedValue, outputPath, onProgress, onDiagnostic, extraDiagnostics = {} }) {
+  const mode = verifiedReference ? "image-to-video" : "text-to-video";
   onDiagnostic?.({
     type: "workflow_ready",
-    mode: uploadedImage ? "image-to-video" : "text-to-video",
+    provider,
+    mode,
     referenceImage: verifiedReference,
-    referenceConnected: uploadedImage ? built.prompt["7"].inputs.start_image?.[0] === "12" && built.prompt["12"].inputs.image === uploadedImage : false,
     settings: built.settings,
-    positivePrompt: built.prompt["5"].inputs.text,
-    negativePrompt: built.prompt["6"].inputs.text,
     workflow: built.prompt,
+    ...extraDiagnostics,
   });
   const clientId = randomUUID();
-  const wsMonitor = await openWebSocketMonitor(config, clientId, onProgress);
+  const wsMonitor = await openWebSocketMonitor(config, clientId, built.sampleNodeId, onProgress);
   let submitResponse;
   try {
     submitResponse = await comfyFetch(config, "/prompt", {
@@ -383,7 +554,7 @@ export async function generateWanVideoClip({ prompt, referenceImagePath, referen
     wsMonitor?.close();
     throw new Error(submitted.error?.message || "ComfyUI did not accept the generation prompt.");
   }
-  onDiagnostic?.({ type: "workflow_submitted", promptId: submitted.prompt_id, mode: uploadedImage ? "image-to-video" : "text-to-video" });
+  onDiagnostic?.({ type: "workflow_submitted", provider, promptId: submitted.prompt_id, mode });
   let job;
   if (wsMonitor) {
     try { await wsMonitor.wait(submitted.prompt_id); }
@@ -400,7 +571,8 @@ export async function generateWanVideoClip({ prompt, referenceImagePath, referen
     const failure = (job?.status?.messages || []).find(([type]) => type === "execution_error")?.[1];
     throw new Error(failure?.exception_message || "ComfyUI generation failed.");
   }
-  const output = (job.outputs?.[built.outputNodeId]?.images || []).find((item) => item?.metadata?.kind === "video" || /\.mp4$/i.test(item?.filename || ""));
+  const outputsNode = job.outputs?.[built.outputNodeId] || {};
+  const output = [...(outputsNode.images || []), ...(outputsNode.videos || [])].find((item) => item?.metadata?.kind === "video" || /\.mp4$/i.test(item?.filename || ""));
   if (!output || typeof output.filename !== "string" || typeof output.subfolder !== "string" || output.type !== "output") {
     throw new Error("ComfyUI completed without a safe MP4 output.");
   }
@@ -410,12 +582,99 @@ export async function generateWanVideoClip({ prompt, referenceImagePath, referen
   if (!bytes.length || bytes.length > MAX_DOWNLOAD_BYTES) throw new Error("ComfyUI returned an empty or oversized video file.");
   await writeFile(outputPath, bytes, { flag: "wx" });
   onProgress?.({ value: 1, max: 1, message: "Generated clip downloaded into the project." });
-  onDiagnostic?.({ type: "video_output_downloaded", promptId: submitted.prompt_id, filename: output.filename, subfolder: output.subfolder, sizeBytes: bytes.length, outputPath });
+  onDiagnostic?.({ type: "video_output_downloaded", provider, promptId: submitted.prompt_id, filename: output.filename, subfolder: output.subfolder, sizeBytes: bytes.length, outputPath });
   return {
+    provider,
     promptId: submitted.prompt_id,
-    mode: uploadedImage ? "image-to-video" : "text-to-video",
+    mode,
     referenceImage: verifiedReference,
     workflow: built.prompt,
-    output: { width: output.metadata?.width || built.settings.width, height: output.metadata?.height || built.settings.height, durationSeconds: output.metadata?.duration || built.settings.sourceDurationSeconds, fps: output.metadata?.fps || built.settings.fps, frameCount: output.metadata?.frame_count || built.settings.frames, seed: built.prompt["8"].inputs.seed },
+    output: {
+      width: output.metadata?.width || built.settings.width,
+      height: output.metadata?.height || built.settings.height,
+      durationSeconds: output.metadata?.duration || built.settings.sourceDurationSeconds,
+      fps: output.metadata?.fps || built.settings.fps,
+      frameCount: output.metadata?.frame_count || built.settings.frames,
+      seed: seedValue,
+    },
   };
+}
+
+export async function generateWanVideoClip({ prompt, referenceImagePath, referenceImageMimeType, durationSeconds, format, seed, filenamePrefix, outputPath, env = process.env, onProgress, onDiagnostic }) {
+  if (typeof outputPath !== "string" || !outputPath) throw new Error("A project output path is required for generated clips.");
+  const config = getComfyConfig(env);
+  const { system, diffusionModels, textModels, vaeModels } = await fetchComfyInventory(config);
+  for (const [label, list, expected] of [
+    ["Wan diffusion model", diffusionModels, WAN_MODEL_FILES.diffusion],
+    ["Wan text encoder", textModels, WAN_MODEL_FILES.textEncoder],
+    ["Wan VAE", vaeModels, WAN_MODEL_FILES.vae],
+  ]) if (!list.includes(expected)) throw new Error(`${label} is missing from this ComfyUI instance: ${expected}`);
+  const requiredNodes = ["UNETLoader", "CLIPLoader", "VAELoader", "ModelSamplingSD3", "CLIPTextEncode", "Wan22ImageToVideoLatent", "KSampler", "VAEDecode", "CreateVideo", "SaveVideo", ...(referenceImagePath ? ["LoadImage"] : [])];
+  await verifyComfyNodes(config, requiredNodes);
+  onDiagnostic?.({ type: "workflow_models_verified", provider: "wan22", version: system.system.comfyui_version, modelFiles: WAN_MODEL_FILES });
+  onDiagnostic?.({ type: "reference_upload_started", localFilename: referenceImagePath ? basename(referenceImagePath) : null, mode: referenceImagePath ? "image-to-video" : "text-to-video" });
+  const uploadedImage = referenceImagePath ? await uploadReferenceImage(config, referenceImagePath, referenceImageMimeType) : "";
+  const verifiedReference = uploadedImage ? await verifyUploadedReferenceImage(config, uploadedImage) : null;
+  if (verifiedReference) onDiagnostic?.({ type: "reference_upload_verified", ...verifiedReference });
+  const built = buildWanVideoWorkflow({ prompt, referenceImageName: uploadedImage, durationSeconds, format, seed, filenamePrefix });
+  return executeComfyVideoWorkflow({
+    config,
+    provider: "wan22",
+    built,
+    verifiedReference,
+    seedValue: built.prompt["8"].inputs.seed,
+    outputPath,
+    onProgress,
+    onDiagnostic,
+    extraDiagnostics: {
+      referenceConnected: uploadedImage ? built.prompt["7"].inputs.start_image?.[0] === "12" && built.prompt["12"].inputs.image === uploadedImage : false,
+      positivePrompt: built.prompt["5"].inputs.text,
+      negativePrompt: built.prompt["6"].inputs.text,
+    },
+  });
+}
+
+export async function generateMiniMaxH3VideoClip({ prompt, referenceImagePath, referenceImageMimeType, durationSeconds, format, seed, filenamePrefix, outputPath, env = process.env, onProgress, onDiagnostic }) {
+  if (typeof outputPath !== "string" || !outputPath) throw new Error("A project output path is required for generated clips.");
+  const config = getComfyConfig(env);
+  const { system, diffusionModels, textModels, vaeModels } = await fetchComfyInventory(config);
+  const models = resolveMiniMaxH3Models({ diffusionModels, textModels, vaeModels, env });
+  const requiredNodes = [
+    "UNETLoader", "CLIPLoader", "VAELoader",
+    referenceImagePath ? MINIMAX_H3_NODE_CLASSES.i2v : MINIMAX_H3_NODE_CLASSES.t2v,
+    "RandomNoise", "KSamplerSelect", "BasicScheduler", "BasicGuider", "SamplerCustomAdvanced",
+    "VAEDecode", ...(models.audioVae ? ["VAEDecodeAudio"] : []),
+    "CreateVideo", "SaveVideo", ...(referenceImagePath ? ["LoadImage"] : []),
+  ];
+  await verifyComfyNodes(config, requiredNodes);
+  onDiagnostic?.({ type: "workflow_models_verified", provider: "minimax-h3", version: system.system.comfyui_version, modelFiles: models });
+  onDiagnostic?.({ type: "reference_upload_started", localFilename: referenceImagePath ? basename(referenceImagePath) : null, mode: referenceImagePath ? "image-to-video" : "text-to-video" });
+  const uploadedImage = referenceImagePath ? await uploadReferenceImage(config, referenceImagePath, referenceImageMimeType) : "";
+  const verifiedReference = uploadedImage ? await verifyUploadedReferenceImage(config, uploadedImage) : null;
+  if (verifiedReference) onDiagnostic?.({ type: "reference_upload_verified", ...verifiedReference });
+  const built = buildMiniMaxH3Workflow({ prompt, models, referenceImageName: uploadedImage, durationSeconds, format, filenamePrefix, env });
+  const result = await executeComfyVideoWorkflow({
+    config,
+    provider: "minimax-h3",
+    built,
+    verifiedReference,
+    seedValue: built.prompt["6"].inputs.noise_seed,
+    outputPath,
+    onProgress,
+    onDiagnostic,
+    extraDiagnostics: {
+      referenceConnected: uploadedImage ? built.prompt["5"].inputs.image?.[0] === "14" && built.prompt["14"].inputs.image === uploadedImage : false,
+      nativeAudioInWorkflow: built.nativeAudioInWorkflow,
+      positivePrompt: built.prompt["5"].inputs.prompt,
+      negativePrompt: built.prompt["5"].inputs.negative_prompt,
+    },
+  });
+  return { ...result, modelFiles: models, nativeAudioInWorkflow: built.nativeAudioInWorkflow };
+}
+
+export async function generateVideoClip({ provider = "", ...options }) {
+  const { provider: resolved } = getVideoProviderConfig(options.env, provider);
+  return resolved === "minimax-h3"
+    ? generateMiniMaxH3VideoClip(options)
+    : generateWanVideoClip(options);
 }

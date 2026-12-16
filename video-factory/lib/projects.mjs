@@ -13,7 +13,7 @@ export const stageDefinitions = [
   { id: "storyboard", label: "Storyboard", description: "Draft and edit the scene plan with the local model." },
   { id: "approval", label: "Approval", description: "Approve this exact storyboard revision." },
   { id: "media", label: "Voice & captions", description: "Prepare narration and timed captions." },
-  { id: "footage", label: "AI footage", description: "Generate and review optional ComfyUI video clips." },
+  { id: "footage", label: "AI footage", description: "Generate and review optional AI video clips." },
   { id: "render", label: "Render", description: "Build the selected video formats." },
   { id: "quality", label: "Quality check", description: "Check output media, captions, and safe areas." },
   { id: "export", label: "Export", description: "Preview and download your deliverables." },

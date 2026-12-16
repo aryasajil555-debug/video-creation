@@ -38,7 +38,7 @@ export async function startProjectJob(id, action) {
   project.stages[stage] = stageState("running", stage === "media"
     ? "Preparing local narration and captions."
     : stage === "footage"
-      ? "Preparing the approved scene prompts for local ComfyUI generation."
+      ? "Preparing the approved scene prompts for AI video generation."
       : "Rendering requested formats and checking the output files.");
   if (stage === "footage") {
     project.approvedGeneratedSceneIds = [];

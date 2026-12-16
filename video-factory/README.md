@@ -69,10 +69,19 @@ Model compatibility is task-specific; the application does not treat model names
 
 | Model family | Local evidence/status | Workflow |
 |---|---|---|
-| Wan 2.2 TI2V 5B | Installed and previously executed on ComfyUI 0.48.0; required Wan nodes/files verified | T2V and I2V |
+| Wan 2.2 TI2V 5B | Installed and previously executed on ComfyUI 0.48.0; required Wan nodes/files verified | T2V and I2V (`VIDEO_PROVIDER=wan22`, default) |
+| MiniMax H3 | Workflow graph & provider adapter implemented; pending quantized model install and live verification on GPU host | T2V and I2V (`VIDEO_PROVIDER=minimax-h3`) |
 | SDXL | Generic checkpoint graph implemented; no checkpoint was present at last inventory | Optional T2I only after explicit configuration and successful execution |
 | FLUX | No installed model or implemented graph was found | Not enabled; compatibility not assumed |
 | LTX | No installed model or implemented graph was found | Not enabled; compatibility not assumed |
+
+### Backend video provider selection (`wan22` vs. `minimax-h3`)
+
+Set `VIDEO_PROVIDER=wan22` (default) or `VIDEO_PROVIDER=minimax-h3` in the server environment (or set `videoProvider` on a project's backend `project.json`) without exposing engine names in the UI. When `minimax-h3` is selected:
+
+- Auto-resolves installed quantized MiniMax H3 files from ComfyUI (`/models/diffusion_models`, `/models/text_encoders`, `/models/vae`), or honors explicit overrides: `MINIMAX_H3_DIFFUSION_MODEL`, `MINIMAX_H3_TEXT_ENCODER`, `MINIMAX_H3_VIDEO_VAE`, `MINIMAX_H3_AUDIO_VAE`.
+- Uses `MINIMAX_H3_RESOLUTION=480p` (`832×480` / `480×832` / `640×640`) by default or `720p`, `MINIMAX_H3_STEPS` (default `20`), and `MINIMAX_H3_CLIP_DEVICE=cpu` for safe offloading.
+- If H3 outputs native audio, the pipeline extracts it separately (`assets/generated/<scene>-native-audio.wav`) for evaluation and keeps the video MP4 silent so Kokoro narration, Whisper captions, and the background score stay authoritative.
 
 The local GPU is an RTX 3090 with 24 GB VRAM. A current model/node inventory is queried at runtime; the app does not download models or switch model families automatically. Set `COMFYUI_IMAGE_CHECKPOINT` and `COMFYUI_IMAGE_MODEL_FAMILY=sdxl` only after installing a known compatible SDXL checkpoint in ComfyUI and verifying it can execute this graph.
 
