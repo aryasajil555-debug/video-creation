@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
-import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { projectDirectory, readProject, resolveNpx, saveProject, stageState } from "../lib/projects.mjs";
@@ -39,11 +39,76 @@ async function persist(project, activeStage, status, message, extra = {}) {
   await saveProject(project);
 }
 
-export function validateSceneSpeechDuration(scene, speechDuration, tolerance = 1.18) {
-  if (!Number.isFinite(speechDuration) || speechDuration > scene.durationSeconds * tolerance) {
-    throw new Error(`Narration is ${Number.isFinite(speechDuration) ? `${speechDuration.toFixed(1)} seconds` : "an invalid duration"} for a ${scene.durationSeconds}-second scene. Edit the narration or timing, save, and approve a new storyboard revision.`);
+export function getNarrationRetrySpeed(baseSpeed, speechDuration, sceneDuration, maxMultiplier = 1.15) {
+  if (![baseSpeed, speechDuration, sceneDuration, maxMultiplier].every(Number.isFinite)
+    || baseSpeed <= 0 || speechDuration <= 0 || sceneDuration <= 0 || maxMultiplier <= 1) return null;
+  const targetDuration = sceneDuration * 0.97;
+  if (speechDuration <= targetDuration) return null;
+  const suggestedSpeed = baseSpeed * (speechDuration / targetDuration) * 1.015;
+  const retrySpeed = Math.min(suggestedSpeed, baseSpeed * maxMultiplier);
+  return retrySpeed > baseSpeed ? Number(retrySpeed.toFixed(3)) : null;
+}
+
+export function alignStoryboardToNarration(storyboard, speechDurations, { minTempo = 0.85, maxTempo = 1.18, fps = 30 } = {}) {
+  if (!Array.isArray(storyboard?.scenes) || storyboard.scenes.length === 0 || !Array.isArray(speechDurations) || speechDurations.length !== storyboard.scenes.length) {
+    throw new Error("Every storyboard scene needs a measured narration duration before timeline alignment.");
   }
-  return true;
+  if (!(Number.isFinite(minTempo) && Number.isFinite(maxTempo) && minTempo > 0 && maxTempo > minTempo && Number.isFinite(fps) && fps > 0)) {
+    throw new Error("Invalid narration pacing or frame-rate settings.");
+  }
+  let cursorFrames = 0;
+  const scenes = storyboard.scenes.map((scene, index) => {
+    const speechDuration = speechDurations[index];
+    if (!Number.isFinite(speechDuration) || speechDuration <= 0 || !Number.isFinite(scene.durationSeconds) || scene.durationSeconds <= 0) {
+      throw new Error(`Scene ${index + 1} has an invalid visual or narration duration.`);
+    }
+    const plannedFrames = Math.max(1, Math.round(scene.durationSeconds * fps));
+    const fastestFitFrames = Math.max(1, Math.ceil((speechDuration / maxTempo) * fps));
+    const slowestFitFrames = Math.max(1, Math.floor((speechDuration / minTempo) * fps));
+    let targetFrames = plannedFrames;
+    if (plannedFrames < fastestFitFrames) targetFrames = fastestFitFrames;
+    else if (plannedFrames > slowestFitFrames) targetFrames = slowestFitFrames;
+    targetFrames = Math.max(1, targetFrames);
+    const durationSeconds = targetFrames / fps;
+    const tempo = speechDuration / durationSeconds;
+    if (tempo < minTempo - 0.01 || tempo > maxTempo + 0.01) {
+      throw new Error(`Scene ${index + 1} requires an unsafe narration pace (${tempo.toFixed(2)}×).`);
+    }
+    const aligned = {
+      ...scene,
+      startSeconds: cursorFrames / fps,
+      durationSeconds,
+      narrationDurationSeconds: speechDuration,
+      narrationTempo: Number(tempo.toFixed(5)),
+    };
+    cursorFrames += targetFrames;
+    return aligned;
+  });
+  return {
+    ...storyboard,
+    scenes,
+    totalDurationSeconds: cursorFrames / fps,
+    narrationTimeline: {
+      fps,
+      minTempo,
+      maxTempo,
+      originalDurationSeconds: storyboard.totalDurationSeconds,
+      adjusted: scenes.some((scene, index) => Math.abs(scene.durationSeconds - storyboard.scenes[index].durationSeconds) > 0.001),
+    },
+  };
+}
+
+async function synthesizeScene(scene, output, speed, onOutput = () => {}) {
+  await run(pythonPath, [synthScript, voiceModel, voicePack, scene.narration, process.env.KOKORO_VOICE || "af_nova", String(speed), output, process.env.KOKORO_LANGUAGE || "en-us"], projectRoot, onOutput);
+  const trimmedOutput = `${output}.trimmed.wav`;
+  await run("ffmpeg", [
+    "-hide_banner", "-y", "-i", output,
+    "-af", "silenceremove=start_periods=1:start_duration=0.08:start_threshold=-50dB:stop_periods=1:stop_duration=0.12:stop_threshold=-50dB",
+    "-c:a", "pcm_s16le", trimmedOutput,
+  ], projectRoot, onOutput);
+  await rename(trimmedOutput, output);
+  const probe = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", output], projectRoot);
+  return Number(probe.trim());
 }
 
 export async function writeComposition(directory, storyboard, format) {
@@ -85,29 +150,50 @@ export async function mediaJob(id) {
   const log = join(jobsDir, "media.log");
   const append = async (text) => writeFile(log, text, { flag: "a" });
   await writeFile(log, `Media job started ${new Date().toISOString()}\n`);
+  const configuredSpeed = Number(process.env.KOKORO_SPEED || "1.0");
+  const baseSpeed = Number.isFinite(configuredSpeed) && configuredSpeed > 0 ? configuredSpeed : 1;
+  const rawAudioInputs = [];
+  const speechDurations = [];
   for (const [index, scene] of storyboard.scenes.entries()) {
     const current = await readProject(id);
     await persist(current, "media", "running", `Generating narration for scene ${index + 1} of ${storyboard.scenes.length}.`, { completed: index, total: storyboard.scenes.length });
-    const output = join(audioDir, `scene-${String(index + 1).padStart(2, "0")}.wav`);
-    await run(pythonPath, [synthScript, voiceModel, voicePack, scene.narration, process.env.KOKORO_VOICE || "af_nova", process.env.KOKORO_SPEED || "1.0", output, process.env.KOKORO_LANGUAGE || "en-us"], projectRoot, (chunk) => { void append(chunk); });
-    const probe = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", output], projectRoot);
-    const speechDuration = Number(probe.trim());
-    try { validateSceneSpeechDuration(scene, speechDuration); }
-    catch (error) {
-      const current = await readProject(id);
-      current.approvedRevision = null;
-      current.status = "needs_review";
-      current.activeStage = "storyboard";
-      current.stages.storyboard = stageState("needs_review", `Scene ${index + 1}: ${error.message}`);
-      current.stages.approval = stageState("waiting", "Narration timing needs a storyboard revision before approval can continue.");
-      current.stages.media = stageState("failed", `Scene ${index + 1} narration exceeds its available scene time; no speech will be silently cut off.`);
-      await saveProject(current);
-      throw new Error(`Scene ${index + 1}: ${error.message}`);
+    const output = join(audioDir, `scene-${String(index + 1).padStart(2, "0")}-raw.wav`);
+    rawAudioInputs.push(output);
+    let speechDuration = await synthesizeScene(scene, output, baseSpeed, (chunk) => { void append(chunk); });
+    const retrySpeed = getNarrationRetrySpeed(baseSpeed, speechDuration, scene.durationSeconds);
+    if (retrySpeed !== null && speechDuration > scene.durationSeconds) {
+      await append(`Scene ${index + 1} narration was ${speechDuration.toFixed(3)}s for a ${scene.durationSeconds}s scene; retrying once at speed ${retrySpeed}.\n`);
+      const retryProject = await readProject(id);
+      await persist(retryProject, "media", "running", `Scene ${index + 1} is a little long; retrying once with slightly faster narration.`, { completed: index, total: storyboard.scenes.length });
+      speechDuration = await synthesizeScene(scene, output, retrySpeed, (chunk) => { void append(chunk); });
+      await append(`Scene ${index + 1} retry duration: ${speechDuration.toFixed(3)}s.\n`);
     }
+    if (!Number.isFinite(speechDuration) || speechDuration <= 0) throw new Error(`Scene ${index + 1} narration has an invalid audio duration.`);
+    speechDurations.push(speechDuration);
   }
-  const audioInputs = storyboard.scenes.map((_, index) => join(audioDir, `scene-${String(index + 1).padStart(2, "0")}.wav`));
-  const filterParts = storyboard.scenes.map((scene, index) => `[${index}:a]apad,atrim=duration=${scene.durationSeconds},asetpts=PTS-STARTPTS[a${index}]`);
-  filterParts.push(`${storyboard.scenes.map((_, index) => `[a${index}]`).join("")}concat=n=${storyboard.scenes.length}:v=0:a=1[out]`);
+  const alignmentProject = await readProject(id);
+  await persist(alignmentProject, "media", "running", "Aligning narration, scene visuals, captions, and music to one frame-based timeline.", { completed: storyboard.scenes.length, total: storyboard.scenes.length });
+  const alignedStoryboard = alignStoryboardToNarration(storyboard, speechDurations);
+  const timelinePath = join(audioDir, "timeline.json");
+  const timeline = { revision: project.approvedRevision, generatedAt: new Date().toISOString(), storyboard: alignedStoryboard };
+  const audioInputs = [];
+  for (const [index, scene] of alignedStoryboard.scenes.entries()) {
+    const output = join(audioDir, `scene-${String(index + 1).padStart(2, "0")}.wav`);
+    await run("ffmpeg", [
+      "-hide_banner", "-y", "-i", rawAudioInputs[index],
+      "-af", `atempo=${scene.narrationTempo},apad=whole_dur=${scene.durationSeconds},atrim=duration=${scene.durationSeconds},asetpts=PTS-STARTPTS`,
+      "-c:a", "pcm_s16le", output,
+    ], projectRoot, (chunk) => { void append(chunk); });
+    const probe = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", output], projectRoot);
+    const fittedDuration = Number(probe.trim());
+    if (!Number.isFinite(fittedDuration) || Math.abs(fittedDuration - scene.durationSeconds) > 0.04) {
+      throw new Error(`Scene ${index + 1} audio is ${fittedDuration}s but its aligned visual is ${scene.durationSeconds}s.`);
+    }
+    audioInputs.push(output);
+    await append(`Aligned scene ${index + 1}: start=${scene.startSeconds}s, duration=${scene.durationSeconds}s, speech=${speechDurations[index].toFixed(3)}s, tempo=${scene.narrationTempo}x.\n`);
+  }
+  const filterParts = alignedStoryboard.scenes.map((scene, index) => `[${index}:a]atrim=duration=${scene.durationSeconds},asetpts=PTS-STARTPTS[a${index}]`);
+  filterParts.push(`${alignedStoryboard.scenes.map((_, index) => `[a${index}]`).join("")}concat=n=${alignedStoryboard.scenes.length}:v=0:a=1[out]`);
   const narrationPath = join(audioDir, "narration.wav");
   await run("ffmpeg", ["-hide_banner", "-y", ...audioInputs.flatMap((file) => ["-i", file]), "-filter_complex", filterParts.join(";"), "-map", "[out]", "-c:a", "pcm_s16le", narrationPath], projectRoot, (chunk) => { void append(chunk); });
   const whisperBase = join(audioDir, "captions");
@@ -116,7 +202,7 @@ export async function mediaJob(id) {
   const vttPath = `${whisperBase}.vtt`;
   await stat(srtPath);
   const musicPath = join(audioDir, "music-bed.wav");
-  const duration = storyboard.totalDurationSeconds;
+  const duration = alignedStoryboard.totalDurationSeconds;
   await run("ffmpeg", [
     "-hide_banner", "-y",
     "-f", "lavfi", "-i", `sine=frequency=110:sample_rate=24000:duration=${duration}`,
@@ -127,7 +213,20 @@ export async function mediaJob(id) {
   ], projectRoot, (chunk) => { void append(chunk); });
   const latest = await readProject(id);
   if (latest.approvedRevision !== latest.storyboardRevision) throw new Error("Storyboard changed while media was being generated; approve the new revision and retry.");
-  latest.stages.media = stageState("complete", "Narration, timed captions, and an original ambient bed are ready.", { narration: relative(directory, narrationPath), srt: relative(directory, srtPath), vtt: relative(directory, vttPath), music: relative(directory, musicPath) });
+  await writeFile(timelinePath, `${JSON.stringify(timeline, null, 2)}\n`);
+  const timelineMessage = alignedStoryboard.narrationTimeline.adjusted
+    ? `Scene timing was aligned to narration; final runtime is ${duration.toFixed(2)} seconds.`
+    : "Original scene timings matched narration; the voice, captions, and soundtrack share one timeline.";
+  latest.stages.media = stageState("complete", `Narration, timed captions, and an original ambient bed are ready. ${timelineMessage}`, {
+    narration: relative(directory, narrationPath),
+    srt: relative(directory, srtPath),
+    vtt: relative(directory, vttPath),
+    music: relative(directory, musicPath),
+    timeline: relative(directory, timelinePath),
+    originalDurationSeconds: alignedStoryboard.narrationTimeline.originalDurationSeconds,
+    alignedDurationSeconds: duration,
+    adjustedScenes: alignedStoryboard.scenes.filter((scene, index) => Math.abs(scene.durationSeconds - storyboard.scenes[index].durationSeconds) > 0.001).map((scene) => scene.id),
+  });
   latest.stages.render = stageState("ready", "Media is ready. Render the selected aspect ratios.");
   latest.activeStage = "render";
   latest.status = "ready";
@@ -139,7 +238,12 @@ export async function renderJob(id) {
   const project = await readProject(id);
   if (project.approvedRevision !== project.storyboardRevision) throw new Error("Approve the current storyboard revision before rendering.");
   if (project.stages.media.status !== "complete") throw new Error("Generate narration and captions before rendering.");
-  const storyboard = JSON.parse(await readFile(join(directory, "storyboard.json"), "utf8"));
+  const savedStoryboard = JSON.parse(await readFile(join(directory, "storyboard.json"), "utf8"));
+  let storyboard = savedStoryboard;
+  try {
+    const timeline = JSON.parse(await readFile(join(directory, "audio", "timeline.json"), "utf8"));
+    if (timeline.revision === project.approvedRevision && timeline.storyboard?.scenes?.length === savedStoryboard.scenes.length) storyboard = timeline.storyboard;
+  } catch { /* Older projects without an aligned timeline retain their approved storyboard timing. */ }
   const renders = join(directory, "renders");
   const jobsDir = join(directory, "jobs");
   await mkdir(renders, { recursive: true });
@@ -205,7 +309,12 @@ async function main() {
       const needsStoryboardReview = project.approvedRevision === null && project.stages.storyboard.status === "needs_review";
       project.activeStage = needsStoryboardReview ? "storyboard" : stage;
       project.status = needsStoryboardReview ? "needs_review" : "failed";
-      project.stages[stage] = stageState("failed", error.message);
+      const previousStage = project.stages[stage];
+      project.stages[stage] = stageState("failed", error.message, {
+        ...(previousStage?.failedSceneId ? { failedSceneId: previousStage.failedSceneId } : {}),
+        ...(Number.isFinite(previousStage?.speechDurationSeconds) ? { speechDurationSeconds: previousStage.speechDurationSeconds } : {}),
+        ...(Number.isFinite(previousStage?.sceneDurationSeconds) ? { sceneDurationSeconds: previousStage.sceneDurationSeconds } : {}),
+      });
       await saveProject(project).catch(() => {});
     }
     process.stderr.write(`${error.stack || error.message}\n`);

@@ -2,13 +2,14 @@ import { spawn } from "node:child_process";
 import { mkdir, appendFile, rm } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { NextResponse } from "next/server";
-import { isProjectId, projectDirectory, readProject, resolveNpx, saveProject, stageState, videosRoot } from "../../../../../lib/projects.mjs";
+import { isProjectId, projectDirectory, readProject, saveProject, stageState, videosRoot } from "../../../../../lib/projects.mjs";
 import { isSameOrigin } from "../../../../../lib/security.mjs";
 
 export const runtime = "nodejs";
 
 const activeCaptures = new Set();
 const projectRoot = process.cwd();
+const captureTimeoutMs = 70_000;
 
 export async function POST(_request, context) {
   if (!isSameOrigin(_request)) return NextResponse.json({ error: "Cross-origin requests are not allowed." }, { status: 403 });
@@ -22,7 +23,7 @@ export async function POST(_request, context) {
     const directory = projectDirectory(id);
     const captureDir = join(directory, "capture");
     const jobsDir = join(directory, "jobs");
-    if (project.stages.capture.status === "failed") await rm(captureDir, { recursive: true, force: true });
+    await rm(captureDir, { recursive: true, force: true });
     await mkdir(jobsDir, { recursive: true });
     const logPath = join(jobsDir, "capture.log");
     await appendFile(logPath, `\n--- Capture started ${new Date().toISOString()} ---\n`);
@@ -33,19 +34,44 @@ export async function POST(_request, context) {
     await saveProject(project);
     activeCaptures.add(id);
 
-    const output = relative(projectRoot, captureDir);
-    const npx = resolveNpx(["--yes", "hyperframes@0.10.18", "capture", project.brief.url, "--json", "--skip-vision", "--max-screenshots", "15", "--timeout", "60000", "--capture-budget", "60000", "--output", output]);
-    const child = spawn(npx.command, npx.args, {
+    const python = process.env.CAPTURE_PYTHON || join(projectRoot, ".venv-capture", "bin", "python");
+    const child = spawn(/*turbopackIgnore: true*/ python, [join(projectRoot, "scripts", "capture_site.py"), project.brief.url, project.brief.prompt, captureDir], {
       cwd: projectRoot,
       env: process.env,
       stdio: ["ignore", "pipe", "pipe"],
     });
-    const record = (chunk) => { void appendFile(logPath, chunk.toString()).catch(() => {}); };
     let launchErrored = false;
-    child.stdout.on("data", record);
-    child.stderr.on("data", record);
+    let timedOut = false;
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGTERM");
+      const forceKill = setTimeout(() => child.kill("SIGKILL"), 5000);
+      forceKill.unref();
+    }, captureTimeoutMs);
+    timeout.unref();
+    let stdoutBuffer = "";
+    let progressWrites = Promise.resolve();
+    child.stdout.on("data", (chunk) => {
+      const text = chunk.toString();
+      void appendFile(logPath, text).catch(() => {});
+      stdoutBuffer += text;
+      const lines = stdoutBuffer.split(/\r?\n/);
+      stdoutBuffer = lines.pop() || "";
+      for (const line of lines) {
+        const progress = line.match(/^CAPTURE_PROGRESS\s+(.+)$/);
+        if (!progress) continue;
+        progressWrites = progressWrites.then(async () => {
+          const current = await readProject(id).catch(() => null);
+          if (!current || current.stages.capture.status !== "running") return;
+          current.stages.capture = stageState("running", progress[1].slice(0, 240));
+          await saveProject(current);
+        }).catch(() => {});
+      }
+    });
+    child.stderr.on("data", (chunk) => { void appendFile(logPath, chunk.toString()).catch(() => {}); });
     child.once("error", async (error) => {
       launchErrored = true;
+      clearTimeout(timeout);
       activeCaptures.delete(id);
       const current = await readProject(id).catch(() => null);
       if (!current) return;
@@ -55,7 +81,9 @@ export async function POST(_request, context) {
     });
     child.once("close", async (code, signal) => {
       if (launchErrored) return;
+      clearTimeout(timeout);
       activeCaptures.delete(id);
+      await progressWrites;
       const current = await readProject(id).catch(() => null);
       if (!current) return;
       if (code === 0) {
@@ -66,7 +94,7 @@ export async function POST(_request, context) {
       } else {
         const log = await import("node:fs/promises").then(({ readFile }) => readFile(logPath, "utf8")).catch(() => "");
         current.status = "failed";
-        current.stages.capture = stageState("failed", log.slice(-1500).trim() || `Capture stopped (${signal ?? code}).`);
+        current.stages.capture = stageState("failed", timedOut ? "Website capture exceeded its 70-second time limit. Try again; the capture is limited to three pages." : log.slice(-1500).trim() || `Capture stopped (${signal ?? code}).`);
       }
       await saveProject(current).catch(() => {});
     });

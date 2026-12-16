@@ -1,6 +1,8 @@
 node_modules/
 .next/
 .venv-audio/
+.venv-capture/
+__pycache__/
 .render/
 renders/
 assets/music.mp3

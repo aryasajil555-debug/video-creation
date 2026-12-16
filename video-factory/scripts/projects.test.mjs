@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { isProjectId, makeProjectId, stageDefinitions } from "../lib/projects.mjs";
 import { normalizeStructuredStoryboard, parseStoryboard } from "../lib/storyboard.mjs";
-import { validateSceneSpeechDuration, writeComposition } from "./project-pipeline.mjs";
+import { countWords, getFailedNarrationDetails, getSuggestedWordLimit, suggestShorterNarration, validateNarrationSuggestion } from "../lib/narration-suggestion.mjs";
+import { getOllamaConfig } from "../lib/ollama-config.mjs";
+import { alignStoryboardToNarration, getNarrationRetrySpeed, writeComposition } from "./project-pipeline.mjs";
 
 test("generic project IDs are path-safe and unique enough for local projects", () => {
   const id = makeProjectId("A sample project with spaces");
@@ -19,6 +21,23 @@ test("generic workflow exposes the expected resumable stages", () => {
   assert.deepEqual(stageDefinitions.map((stage) => stage.id), [
     "brief", "capture", "source_review", "storyboard", "approval", "media", "render", "quality", "export",
   ]);
+});
+
+test("Ollama defaults preserve the quality model and allow cold local inference", () => {
+  const config = getOllamaConfig({});
+  assert.equal(config.model, "qwen3.5:9b");
+  assert.equal(config.timeoutMs, 600_000);
+  assert.equal(config.numCtx, 32_768);
+  assert.equal(config.keepAlive, "30m");
+  assert.deepEqual(getOllamaConfig({ OLLAMA_MODEL: "custom-quality-model", OLLAMA_TIMEOUT_MS: "900000", OLLAMA_NUM_CTX: "24576", OLLAMA_KEEP_ALIVE: "15m" }), {
+    baseUrl: "http://127.0.0.1:11434",
+    model: "custom-quality-model",
+    timeoutMs: 900_000,
+    numCtx: 24_576,
+    keepAlive: "15m",
+  });
+  assert.equal(getOllamaConfig({ OLLAMA_TIMEOUT_MS: "10", OLLAMA_NUM_CTX: "1024" }).timeoutMs, 600_000);
+  assert.equal(getOllamaConfig({ OLLAMA_TIMEOUT_MS: "10", OLLAMA_NUM_CTX: "1024" }).numCtx, 32_768);
 });
 
 test("parses Ollama markdown into stable structured scenes and timecodes", () => {
@@ -66,23 +85,124 @@ test("accepts structured scene data and reports exact missing fields", () => {
   assert.throws(() => normalizeStructuredStoryboard({ scenes: valid.scenes }, { targetDurationSeconds: 30 }), /30s/);
 });
 
-test("rejects narration that cannot fit a scene instead of truncating it", () => {
-  const scene = { durationSeconds: 5 };
-  assert.equal(validateSceneSpeechDuration(scene, 5.5), true);
-  assert.throws(() => validateSceneSpeechDuration(scene, 53.3), /53\.3 seconds.*5-second scene/);
+test("calculates one bounded speed retry for narration near the scene limit", () => {
+  assert.equal(getNarrationRetrySpeed(1, 5.9, 6), 1.029);
+  assert.equal(getNarrationRetrySpeed(1, 4, 6), null);
+  assert.equal(getNarrationRetrySpeed(1, 9.387, 6), 1.15);
+  assert.equal(getNarrationRetrySpeed(1, Number.NaN, 6), null);
+  assert.equal(getNarrationRetrySpeed(0, 7, 6), null);
+});
+
+test("aligns scene timings to measured narration on one contiguous frame-based timeline", () => {
+  const storyboard = {
+    totalDurationSeconds: 10,
+    scenes: [
+      { id: "scene-01", startSeconds: 0, durationSeconds: 6, narration: "First line." },
+      { id: "scene-02", startSeconds: 6, durationSeconds: 4, narration: "Second line." },
+    ],
+  };
+  const timeline = alignStoryboardToNarration(storyboard, [9, 2]);
+  const [first, second] = timeline.scenes;
+  assert.equal(first.startSeconds, 0);
+  assert.equal(first.startSeconds + first.durationSeconds, second.startSeconds);
+  assert.equal(second.startSeconds + second.durationSeconds, timeline.totalDurationSeconds);
+  assert.equal(first.durationSeconds * 30, Math.round(first.durationSeconds * 30));
+  assert.equal(second.durationSeconds * 30, Math.round(second.durationSeconds * 30));
+  assert.ok(first.durationSeconds > storyboard.scenes[0].durationSeconds);
+  assert.ok(second.durationSeconds < storyboard.scenes[1].durationSeconds);
+  assert.ok(first.narrationTempo >= 0.85 && first.narrationTempo <= 1.18);
+  assert.ok(second.narrationTempo >= 0.85 && second.narrationTempo <= 1.18);
+  assert.equal(timeline.narrationTimeline.adjusted, true);
+  assert.equal(storyboard.scenes[0].durationSeconds, 6, "alignment must not mutate the approved storyboard");
+});
+
+test("keeps storyboard durations when narration already fits natural pacing limits", () => {
+  const storyboard = { totalDurationSeconds: 10, scenes: [
+    { id: "scene-01", startSeconds: 0, durationSeconds: 6 },
+    { id: "scene-02", startSeconds: 6, durationSeconds: 4 },
+  ] };
+  const timeline = alignStoryboardToNarration(storyboard, [6.2, 3.8]);
+  assert.deepEqual(timeline.scenes.map(({ startSeconds, durationSeconds }) => ({ startSeconds, durationSeconds })), [
+    { startSeconds: 0, durationSeconds: 6 },
+    { startSeconds: 6, durationSeconds: 4 },
+  ]);
+  assert.equal(timeline.totalDurationSeconds, 10);
+  assert.equal(timeline.narrationTimeline.adjusted, false);
+});
+
+test("prepares a bounded narration suggestion only for the failed scene awaiting review", () => {
+  const storyboard = {
+    scenes: [
+      { id: "scene-01", durationSeconds: 6, narration: "Hello there." },
+      { id: "scene-02", durationSeconds: 6, narration: "A longer original narration with several unnecessary words for this short video scene." },
+    ],
+  };
+  const project = {
+    approvedRevision: null,
+    stages: {
+      storyboard: { status: "needs_review" },
+      media: { status: "failed", message: "Scene 2: Narration is 9.4 seconds for a 6-second scene." },
+    },
+  };
+  const issue = getFailedNarrationDetails(project, storyboard);
+  assert.equal(issue.scene.id, "scene-02");
+  assert.equal(issue.speechDurationSeconds, 9.4);
+  const wordLimit = getSuggestedWordLimit(issue.scene.narration, issue.scene.durationSeconds, issue.speechDurationSeconds);
+  assert.ok(wordLimit < countWords(issue.scene.narration));
+  assert.equal(validateNarrationSuggestion("A concise scene narration.", issue.scene.narration, wordLimit), "A concise scene narration.");
+  assert.throws(() => validateNarrationSuggestion(issue.scene.narration, issue.scene.narration, wordLimit), /could not make.*short enough/i);
+  assert.equal(getFailedNarrationDetails({ ...project, approvedRevision: 3 }, storyboard), null);
+  assert.equal(getFailedNarrationDetails({ ...project, stages: { ...project.stages, storyboard: { status: "complete" } } }, storyboard), null);
+});
+
+test("requests an explicit local-model narration proposal and refuses claim-dropping responses", async () => {
+  const original = "A company reduces planning time by eighty percent and optimizes crew schedules.";
+  let requestUrl = "";
+  let requestBody = null;
+  const suggestion = await suggestShorterNarration({
+    narration: original,
+    sceneDurationSeconds: 6,
+    maxWords: 10,
+    baseUrl: "http://127.0.0.1:11434/",
+    model: "local-test-model",
+    timeoutMs: 1000,
+    fetchImpl: async (url, options) => {
+      requestUrl = url;
+      requestBody = JSON.parse(options.body);
+      return Response.json({ message: { content: JSON.stringify({ canShorten: true, narration: "Company cuts planning time by 80% and optimizes crews." }) } });
+    },
+  });
+  assert.equal(requestUrl, "http://127.0.0.1:11434/api/chat");
+  assert.equal(requestBody.model, "local-test-model");
+  assert.match(requestBody.messages[0].content, /every factual claim/);
+  assert.equal(suggestion, "Company cuts planning time by 80% and optimizes crews.");
+  await assert.rejects(() => suggestShorterNarration({
+    narration: original,
+    sceneDurationSeconds: 6,
+    maxWords: 10,
+    baseUrl: "http://127.0.0.1:11434",
+    model: "local-test-model",
+    timeoutMs: 1000,
+    fetchImpl: async () => Response.json({ message: { content: JSON.stringify({ canShorten: false, narration: "" }) } }),
+  }), /could not preserve every claim/i);
 });
 
 test("generic composition generation uses requested profile and project-owned media only", async () => {
   const directory = await mkdtemp(join(tmpdir(), "video-factory-composition-"));
   try {
-    const composition = await writeComposition(directory, {
+    const alignedStoryboard = alignStoryboardToNarration({
       totalDurationSeconds: 15,
       projectName: "Neutral demo",
       scenes: [{ id: "scene-01", title: "A title", startSeconds: 0, durationSeconds: 15, onScreen: "Start <here>", visual: "Use a neutral shape.", narration: "A line of narration." }],
+    }, [18.5]);
+    const composition = await writeComposition(directory, {
+      ...alignedStoryboard,
     }, "portrait");
     const html = await readFile(join(directory, composition.file), "utf8");
     assert.equal(composition.width, 1080);
     assert.equal(composition.height, 1920);
+    assert.equal(alignedStoryboard.totalDurationSeconds, 15.7);
+    assert.match(html, /data-duration="15\.7"/);
     assert.match(html, /Start &lt;here&gt;/);
     assert.match(html, /\.\.\/audio\/narration\.wav/);
     assert.match(html, /\.\.\/audio\/music-bed\.wav/);

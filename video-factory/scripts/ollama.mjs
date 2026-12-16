@@ -3,10 +3,9 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { normalizeStructuredStoryboard, renderStoryboardMarkdown } from "../lib/storyboard.mjs";
+import { getOllamaConfig } from "../lib/ollama-config.mjs";
 
-const baseUrl = (process.env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434").replace(/\/$/, "");
-const model = process.env.OLLAMA_MODEL ?? "qwen3.5:9b";
-const timeoutMs = Number(process.env.OLLAMA_TIMEOUT_MS ?? 120000);
+const { baseUrl, model, timeoutMs, numCtx, keepAlive } = getOllamaConfig();
 
 const storyboardSchema = {
   type: "object",
@@ -35,14 +34,16 @@ const storyboardSchema = {
 };
 
 function usage() {
-  console.log(`Usage:
+      throw new Error(`Ollama model '${model}' did not finish within ${Math.round(timeoutMs / 1000)} seconds (context ${numCtx}). The model is installed, but local inference may be waiting on model loading or GPU contention. Let other GPU-heavy jobs finish, then retry. You can raise OLLAMA_TIMEOUT_MS without changing the model or prompt.`);
   node scripts/ollama.mjs check
   node scripts/ollama.mjs storyboard <facts.json> <brief> <output.md>
 
 Environment:
   OLLAMA_BASE_URL    Default: ${baseUrl}
   OLLAMA_MODEL       Default: ${model}
-  OLLAMA_TIMEOUT_MS  Default: ${timeoutMs}`);
+  OLLAMA_TIMEOUT_MS  Default: ${timeoutMs}
+  OLLAMA_NUM_CTX     Default: ${numCtx}
+  OLLAMA_KEEP_ALIVE  Default: ${keepAlive}`);
 }
 
 async function request(path, options = {}) {
@@ -85,7 +86,7 @@ async function check() {
       messages: [{ role: "user", content: "Reply with exactly: ollama-ok" }],
       options: { num_predict: 24 },
       stream: false,
-      keep_alive: "0",
+      keep_alive: keepAlive,
       think: false,
     }),
   });
@@ -129,6 +130,7 @@ async function storyboard(factsPath, brief, outputPath) {
   let rawContent = "";
   let lastError = null;
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    console.log(`Generating storyboard with ${model} (attempt ${attempt + 1}/2, context ${numCtx}). Cold starts may take several minutes when the GPU is busy.`);
     const messages = attempt === 0
       ? baseMessages
       : [...baseMessages, { role: "assistant", content: rawContent }, { role: "user", content: `Your previous draft failed validation: ${lastError.message}. Regenerate the entire storyboard in the required JSON schema. Make every scene field concise. Ensure durations total exactly ${briefDetails?.durationSeconds ?? 30} seconds. Do not include markdown or put any checklist in narration.` }];
@@ -138,9 +140,9 @@ async function storyboard(factsPath, brief, outputPath) {
       body: JSON.stringify({
         model,
         format: storyboardSchema,
-        options: { num_predict: 3072, temperature: 0.2 },
+        options: { num_predict: 3072, temperature: 0.2, num_ctx: numCtx },
         stream: false,
-        keep_alive: "0",
+        keep_alive: keepAlive,
         think: false,
         messages,
       }),

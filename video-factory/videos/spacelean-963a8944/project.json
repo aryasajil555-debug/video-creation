@@ -12,10 +12,10 @@
       "landscape"
     ]
   },
-  "status": "needs_review",
+  "status": "complete",
   "activeStage": "export",
   "createdAt": "2026-12-08T10:43:58.368Z",
-  "updatedAt": "2026-12-08T11:02:34.362Z",
+  "updatedAt": "2026-12-09T10:30:29.992Z",
   "stages": {
     "brief": {
       "status": "complete",
@@ -34,37 +34,83 @@
       "updatedAt": "2026-12-08T10:45:53.519Z"
     },
     "storyboard": {
-      "status": "needs_review",
-      "message": "Saved as revision 9; approval is required again.",
-      "updatedAt": "2026-12-08T11:02:34.362Z"
+      "status": "complete",
+      "message": "Revision 9 approved.",
+      "updatedAt": "2026-12-09T10:29:37.954Z"
     },
     "approval": {
-      "status": "waiting",
-      "message": "Approve the saved storyboard revision before generating media.",
-      "updatedAt": "2026-12-08T11:02:34.362Z"
+      "status": "complete",
+      "message": "Revision 9 approved.",
+      "updatedAt": "2026-12-09T10:29:37.954Z"
     },
     "media": {
-      "status": "waiting",
-      "message": "Waiting for storyboard approval.",
-      "updatedAt": "2026-12-08T11:02:34.362Z"
+      "status": "complete",
+      "message": "Narration, timed captions, and an original ambient bed are ready. Scene timing was aligned to narration; final runtime is 15.63 seconds.",
+      "updatedAt": "2026-12-09T10:30:05.086Z",
+      "narration": "audio/narration.wav",
+      "srt": "audio/captions.srt",
+      "vtt": "audio/captions.vtt",
+      "music": "audio/music-bed.wav",
+      "timeline": "audio/timeline.json",
+      "originalDurationSeconds": 30,
+      "alignedDurationSeconds": 15.633333333333333,
+      "adjustedScenes": [
+        "scene-01",
+        "scene-02",
+        "scene-03",
+        "scene-04",
+        "scene-05"
+      ]
     },
     "render": {
-      "status": "waiting",
-      "message": "Waiting for approved media.",
-      "updatedAt": "2026-12-08T11:02:34.362Z"
+      "status": "complete",
+      "message": "Rendered 1 video format.",
+      "updatedAt": "2026-12-09T10:30:29.992Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/spacelean-963a8944-landscape.mp4",
+          "sizeBytes": 2355999,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15.7,
+          "hasAudio": true
+        }
+      ]
     },
     "quality": {
-      "status": "waiting",
-      "message": "Waiting for rendered output.",
-      "updatedAt": "2026-12-08T11:02:34.362Z"
+      "status": "complete",
+      "message": "Output files exist and pass duration, dimensions, and audio-stream checks.",
+      "updatedAt": "2026-12-09T10:30:29.992Z"
     },
     "export": {
-      "status": "waiting",
-      "message": "Waiting for quality checks.",
-      "updatedAt": "2026-12-08T11:02:34.362Z"
+      "status": "complete",
+      "message": "Preview and download your generated video files.",
+      "updatedAt": "2026-12-09T10:30:29.992Z",
+      "outputs": [
+        {
+          "format": "landscape",
+          "path": "renders/spacelean-963a8944-landscape.mp4",
+          "sizeBytes": 2355999,
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 15.7,
+          "hasAudio": true
+        }
+      ]
     }
   },
-  "outputs": [],
+  "outputs": [
+    {
+      "format": "landscape",
+      "path": "renders/spacelean-963a8944-landscape.mp4",
+      "sizeBytes": 2355999,
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 15.7,
+      "hasAudio": true
+    }
+  ],
   "storyboardRevision": 9,
-  "approvedRevision": null
+  "approvedRevision": 9
 }

@@ -6,6 +6,7 @@ import { isProjectId, projectDirectory, readProject, saveProject, stageState } f
 import { normalizeStructuredStoryboard, parseStoryboard } from "../../../../../lib/storyboard.mjs";
 import { isSameOrigin } from "../../../../../lib/security.mjs";
 import { startProjectJob } from "../../../../../lib/start-job.mjs";
+import { getOllamaConfig } from "../../../../../lib/ollama-config.mjs";
 
 export const runtime = "nodejs";
 const projectRoot = process.cwd();
@@ -17,7 +18,12 @@ export async function GET(_request, context) {
   try {
     const project = await readProject(id);
     const storyboard = JSON.parse(await readFile(join(projectDirectory(id), "storyboard.json"), "utf8"));
-    return NextResponse.json({ storyboard, revision: project.storyboardRevision, approvedRevision: project.approvedRevision }, { headers: { "Cache-Control": "no-store" } });
+    let timeline = null;
+    try {
+      const savedTimeline = JSON.parse(await readFile(join(projectDirectory(id), "audio", "timeline.json"), "utf8"));
+      if (savedTimeline.revision === project.storyboardRevision) timeline = savedTimeline.storyboard;
+    } catch { /* The storyboard has not been aligned to generated narration yet. */ }
+    return NextResponse.json({ storyboard, timeline, revision: project.storyboardRevision, approvedRevision: project.approvedRevision }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "No storyboard has been drafted yet." }, { status: 404 });
   }
@@ -31,10 +37,11 @@ export async function POST(request, context) {
   try {
     const project = await readProject(id);
     if (project.stages.source_review.status !== "complete") return NextResponse.json({ error: "Review the captured source before drafting a storyboard." }, { status: 409 });
+    const ollama = getOllamaConfig();
     activeDrafts.add(id);
     project.status = "running";
     project.activeStage = "storyboard";
-    project.stages.storyboard = stageState("running", "Asking the configured local Ollama model for a storyboard draft.");
+    project.stages.storyboard = stageState("running", `Loading ${ollama.model} and drafting the storyboard. A cold start can take several minutes when the GPU is busy; this run allows up to ${Math.round(ollama.timeoutMs / 60_000)} minutes.`);
     project.approvedRevision = null;
     project.stages.approval = stageState("waiting", "A new draft is being generated; approval will be required again.");
     project.stages.media = stageState("waiting", "Waiting for storyboard approval.");

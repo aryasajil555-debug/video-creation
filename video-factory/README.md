@@ -22,12 +22,23 @@ A local-first starter for turning a supplied website URL and brief into an edita
 From this directory:
 
 ```sh
+# One-time website-capture setup (Python 3.10+ and pip required)
+npm run setup:capture
+# On a minimal Ubuntu host, install Chromium's OS libraries if prompted:
+sudo .venv-capture/bin/playwright install-deps chromium
+
 npm run dev
 ```
 
 Open the Next.js workspace at the local address printed by `npm run dev`. Projects are stored under `videos/<project-id>/`. The generic frontend flow now continues from storyboard approval through local Kokoro narration, Whisper SRT/VTT captions, a synthesized ambient bed, profile-specific HyperFrames motion graphics, caption/audio mastering, FFprobe quality checks, and video preview/download. If narration does not fit its scene, the pipeline stops and returns the project to storyboard review rather than cutting speech off.
 
 `npm run studio` still launches the older standalone demo review server. `npm run hf:dev` launches HyperFrames preview for compositions; `npm run dev` now runs the Next.js Video Factory UI.
+
+Website capture runs inside the existing project workflow through `scripts/capture_site.py`. It uses headless Chromium for JavaScript-rendered pages and BeautifulSoup for readable text, headings, structured product/company metadata, same-host links, and image references. It checks the site's sitemap and relevant internal links, ranks up to five pages against the video brief, skips navigation/cookie/ad noise, and writes the review text to the same `capture/extracted/visible-text.txt` artifact used by the current storyboard flow. The UI, local Ollama storyboard generation, narration/caption generation, synchronized timeline, and render pipeline are unchanged.
+
+Capture is bounded to three pages, a 12-second per-page navigation timeout, and a 45-second crawl budget (with the API enforcing a 70-second hard stop). Sitemap checks are capped and browser DNS validation is asynchronous and cached per hostname. It blocks local/private addresses and cross-host navigation and does not download images, fonts, or media. It creates a separate `.venv-capture` so browser scraping dependencies do not alter the audio environment. To use another Python executable, set `CAPTURE_PYTHON` to its absolute path before starting Next.js.
+
+Run the local extraction fixtures (e-commerce product, SaaS, and company pages) together with the Node test suite using `npm test`. The Python tests are offline fixtures; they do not make requests to external websites.
 
 For the prepared Space BQS project, open `http://127.0.0.1:4173/project/aibqs` to review the Ollama storyboard, captured source facts, and the source assets used by the cut. The page lets you edit each scene headline; narration and timing are fixed for this project version. Saving edits invalidates the previous approval, and a fresh explicit approval is required before rendering. Generation produces a 1920×1080 landscape composition and a separately designed 1080×1920 portrait composition, then normalizes audio, applies format-sized captions, and rebuilds teaser exports. The earlier silent first cut is `renders/aibqs-explainer.mp4`; the latest landscape master is `renders/aibqs-explainer-final.mp4`.
 
@@ -68,8 +79,10 @@ npm run storyboard -- videos/example/site-facts.json "One-line product brief" vi
 Optional configuration:
 
 ```sh
-OLLAMA_BASE_URL=http://127.0.0.1:11434 OLLAMA_MODEL=qwen3.5:9b OLLAMA_TIMEOUT_MS=120000 npm run ollama:check
+OLLAMA_BASE_URL=http://127.0.0.1:11434 OLLAMA_MODEL=qwen3.5:9b OLLAMA_TIMEOUT_MS=600000 OLLAMA_NUM_CTX=32768 OLLAMA_KEEP_ALIVE=30m npm run ollama:check
 ```
+
+If storyboard generation times out, check `ollama ps` and GPU usage first. A model can be installed and Ollama responsive while another model or GPU-heavy job occupies the available VRAM. Let those jobs finish, then retry from the project UI. The storyboard worker keeps the selected model warm for 30 minutes, uses a 32K context (the reviewed capture is kept intact), and allows up to 10 minutes for cold loading and generation. These settings do not switch to a smaller model, shorten the prompt, or reduce the generated-token budget. For a longer timeout or different hardware budget, set `OLLAMA_TIMEOUT_MS` or `OLLAMA_NUM_CTX` before starting `npm run dev`; choose a context large enough for the full capture plus output.
 
 4. Manually check the draft against the captured facts. It is not approved just because generation succeeded. Wait for explicit user approval before editing a branded video or rendering it.
 

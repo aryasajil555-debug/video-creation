@@ -10,10 +10,12 @@
     "check": "npx --yes hyperframes@0.10.18 check",
     "render": "npx --yes hyperframes@0.10.18 render",
     "share": "npx --yes hyperframes@0.10.18 share",
+    "setup:capture": "python3 -m venv .venv-capture && .venv-capture/bin/pip install -r requirements-capture.txt && .venv-capture/bin/playwright install chromium",
     "ollama:check": "node scripts/ollama.mjs check",
     "storyboard": "node scripts/ollama.mjs storyboard",
     "studio": "node scripts/studio-server.mjs",
-    "test": "node --test"
+    "test:capture": ".venv-capture/bin/python -m unittest discover -s scripts -p 'test_capture_site.py'",
+    "test": "node --test && npm run test:capture"
   },
   "engines": {
     "node": ">=22.19.0"

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { isProjectId, readProject, saveProject } from "../../../../lib/projects.mjs";
+import { isProjectId, projectDirectory, readProject, saveProject, stageState } from "../../../../lib/projects.mjs";
 import { isSameOrigin } from "../../../../lib/security.mjs";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 export const runtime = "nodejs";
 
@@ -8,7 +10,22 @@ export async function GET(_request, context) {
   const { id } = await context.params;
   if (!isProjectId(id)) return NextResponse.json({ error: "Project not found." }, { status: 404 });
   try {
-    return NextResponse.json({ project: await readProject(id) }, { headers: { "Cache-Control": "no-store" } });
+    const project = await readProject(id);
+    if (project.stages.capture.status === "running") {
+      try {
+        const extracted = join(projectDirectory(id), "capture", "extracted");
+        const text = await readFile(join(extracted, "visible-text.txt"), "utf8");
+        const metadata = JSON.parse(await readFile(join(extracted, "site-content.json"), "utf8"));
+        if (text.trim() && metadata.pagesVisited > 0) {
+          project.status = "needs_review";
+          project.activeStage = "source_review";
+          project.stages.capture = stageState("complete", `Website content captured from ${metadata.pagesVisited} pages.`, { path: `${id}/capture` });
+          project.stages.source_review = stageState("needs_review", "Review captured page text and media before drafting a storyboard.");
+          await saveProject(project);
+        }
+      } catch { /* The capture worker has not produced complete review artifacts yet. */ }
+    }
+    return NextResponse.json({ project }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Project not found." }, { status: 404 });
   }
